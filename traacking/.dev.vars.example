@@ -1,0 +1,2 @@
+FIREBASE_SERVICE_ACCOUNT={"type":"service_account","project_id":"YOUR_FIREBASE_PROJECT_ID","private_key_id":"YOUR_PRIVATE_KEY_ID","private_key":"-----BEGIN PRIVATE KEY-----\nYOUR_PRIVATE_KEY_CONTENT\n-----END PRIVATE KEY-----\n","client_email":"YOUR_SERVICE_ACCOUNT_EMAIL","client_id":"YOUR_SERVICE_ACCOUNT_CLIENT_ID","token_uri":"https://oauth2.googleapis.com/token"}
+FIREBASE_API_KEY=YOUR_FIREBASE_WEB_API_KEY

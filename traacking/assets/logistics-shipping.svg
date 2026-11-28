@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" role="img" aria-labelledby="title desc">
+  <title id="title">Shipping route illustration</title>
+  <desc id="desc">A shipping-themed background with containers, a parcel route and delivery motion.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#101511"/>
+      <stop offset="1" stop-color="#18210f"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#d9f43d" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <filter id="softShadow" x="-20%" y="-20%" width="150%" height="170%">
+      <feDropShadow dx="0" dy="30" stdDeviation="30" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="960" fill="url(#bg)"/>
+  <rect width="1600" height="960" fill="url(#grid)"/>
+
+  <g opacity="0.92">
+    <path d="M120 720 C300 660, 330 700, 450 620 S660 620, 760 660 S940 650, 1020 620 S1180 650, 1260 600 S1420 640, 1500 590" fill="none" stroke="#d9f43d" stroke-width="2" stroke-dasharray="4 8" opacity="0.9"/>
+    <path d="M120 760 C300 720, 300 750, 500 670 S750 650, 880 720 S1120 720, 1260 640 S1440 680, 1500 630" fill="none" stroke="#cfdd8b" stroke-width="1" opacity="0.62"/>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect x="260" y="400" width="180" height="150" rx="7" fill="#d9f43d" opacity="0.95"/>
+    <path d="M280 430 H420" fill="none" stroke="#101511" stroke-width="2" opacity="0.8"/>
+    <path d="M280 470 H420" fill="none" stroke="#101511" stroke-width="2" opacity="0.8"/>
+    <path d="M280 510 H420" fill="none" stroke="#101511" stroke-width="2" opacity="0.8"/>
+    <path d="M310 580 L360 545 L425 570 L365 610 Z" fill="#f7f7f4" opacity="0.94"/>
+  </g>
+
+  <g opacity="0.95">
+    <rect x="600" y="300" width="260" height="160" rx="8" fill="#171e19" stroke="#d9f43d" stroke-width="2"/>
+    <path d="M650 360 L690 440 L720 360" fill="none" stroke="#d9f43d" stroke-width="2"/>
+    <path d="M760 330 L790 360 L770 395 L740 360" fill="none" stroke="#d9f43d" stroke-width="2"/>
+    <path d="M630 420 H820" fill="none" stroke="#d9f43d" stroke-width="2" opacity="0.86"/>
+  </g>
+
+  <g opacity="0.88">
+    <rect x="1040" y="340" width="170" height="170" rx="10" fill="#171e19" stroke="#d9f43d" stroke-width="2"/>
+    <path d="M1070 430 L1100 390" fill="none" stroke="#d9f43d" stroke-width="3"/>
+    <path d="M1100 390 L1140 420 L1160 380 L1205 440" fill="none" stroke="#d9f43d" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="1070" cy="430" r="5" fill="#d9f43d"/>
+    <circle cx="1205" cy="440" r="5" fill="#d9f43d"/>
+  </g>
+
+  <g opacity="0.82">
+    <path d="M200 160 L260 160 L270 210 L280 160 L340 160" fill="none" stroke="#d9f43d" stroke-width="2"/>
+    <path d="M160 180 L220 180" fill="none" stroke="#d9f43d" stroke-width="2"/>
+    <path d="M1240 150 L1300 150 L1310 190 L1320 150 L1380 150" fill="none" stroke="#d9f43d" stroke-width="2"/>
+    <path d="M1160 185 L1240 185" fill="none" stroke="#d9f43d" stroke-width="2"/>
+  </g>
+
+  <g opacity="0.78">
+    <circle cx="1450" cy="210" r="60" fill="none" stroke="#d9f43d" stroke-width="1" opacity="0.8"/>
+    <circle cx="1450" cy="210" r="40" fill="none" stroke="#d9f43d" stroke-width="1" opacity="0.8"/>
+    <path d="M1440 210 L1460 210 L1450 220 Z" fill="#d9f43d"/>
+  </g>
+</svg>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" name="viewport"/>
+   <title>Dashboard | Traacking</title>
+  <meta name="description" content="Manage Traacking shipment operations, site settings, and delivery coordination."/>
+  <meta property="og:description" content="Manage Traacking shipment operations, site settings, and delivery coordination."/>
+    <meta property="og:title" content="Dashboard | Traacking"/>
+    <meta property="og:site_name" content="Traacking"/>
+    <meta name="twitter:title" content="Dashboard | Traacking"/>
+  <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml" data-site-icon-link=""/>
+<link href="../assets/css/dashboard-page.css?v=20261127-address-and-shipment-remove-fix-v1" rel="stylesheet"/>
+ <link rel="stylesheet" href="../assets/css/ui-restrictions.css?v=20261119-header-cta-state-v1">
+  <link href="../assets/css/page-loader.css?v=20261125-flat-v1" rel="stylesheet"/>
+</head>
+ <body class="dashboard-setup-pending" data-loader-context="dashboard">
+  <div aria-live="polite" class="page-loader" hidden data-context="dashboard" data-page-loader role="status">
+   <div class="page-loader-inner">
+    <div class="page-loader-brand">
+     <img alt="" src="../assets/favicon.svg"/>
+     <span class="page-loader-brand-name" data-loader-title></span>
+    </div>
+    <div aria-hidden="true" class="page-loader-progress"></div>
+    <p class="page-loader-message" data-loader-message></p>
+    <button class="page-loader-retry" data-loader-retry type="button">Retry</button>
+   </div>
+  </div>
+
+  <main class="dashboard-page">
+   <div aria-hidden="true" class="dashboard-sidebar-backdrop" id="dashboardSidebarBackdrop"></div>
+     <section aria-labelledby="dashboardTitle" class="dashboard-workspace">
+       <header class="dashboard-workspace-header">
+      <div class="dashboard-workspace-brand">
+      <h2 id="dashboardTitle">Dashboard</h2>
+      <button aria-label="Connection status: online" aria-live="polite" class="dashboard-sync-status" id="dashboardOfflineSyncStatus" type="button" title="Online. Select to retry any pending saved changes.">
+       <svg aria-hidden="true" class="dashboard-connectivity-icon dashboard-connectivity-icon-online" viewBox="0 0 24 24" fill="none">
+        <path d="M2.5 8.8a15.1 15.1 0 0 1 19 0M5.8 12.2a10.1 10.1 0 0 1 12.4 0M9.2 15.7a5.1 5.1 0 0 1 5.6 0" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>
+        <circle cx="12" cy="19.2" r="1.25" fill="currentColor"/>
+       </svg>
+       <svg aria-hidden="true" class="dashboard-connectivity-icon dashboard-connectivity-icon-offline" viewBox="0 0 24 24" fill="none">
+        <path d="M2.5 8.8a15.1 15.1 0 0 1 19 0M5.8 12.2a10.1 10.1 0 0 1 5.1-2.1M9.2 15.7a5.1 5.1 0 0 1 2.8-.8" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>
+        <path d="m3 3 18 18" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"/>
+       </svg>
+      </button>
+      </div>
+       <button aria-controls="dashboardSidebar" aria-expanded="false" aria-label="Open dashboard menu" class="dashboard-menu-toggle" id="dashboardMenuToggle" type="button">
+      <span></span>
+      <span></span>
+      <span></span>
+       </button>
+      <div aria-hidden="true" class="dashboard-workspace-divider"></div>
+       </header>
+      <section aria-label="Dashboard shipments" class="dashboard-tab-panel dashboard-data-panel" id="dashboardPanel">
+       <div class="dashboard-card-list" id="dashboardCardList"></div>
+      </section>
+      <section aria-label="Testimonials" class="dashboard-tab-panel dashboard-data-panel" id="testimonialsPanel" hidden>
+       <div class="dashboard-card-list" id="testimonialsCardList"></div>
+      </section>
+      <section aria-label="Archives" class="dashboard-tab-panel dashboard-data-panel" id="archivesPanel" hidden>
+       <div class="dashboard-card-list" id="archivesCardList"></div>
+      </section>
+      <section aria-label="Set up your site" class="dashboard-tab-panel first-run-setup-panel" hidden id="firstRunSetupPanel">
+       <div class="first-run-setup-content">
+        <header class="first-run-setup-header">
+         <p class="first-run-setup-description">Add your site details to get started.</p>
+        </header>
+        <form id="firstRunSetupForm" class="first-run-setup-form">
+         <label for="firstRunSiteTitle">Site title
+          <input autocomplete="organization" id="firstRunSiteTitle" maxlength="500" name="siteTitle" placeholder="e.g. Acme Logistics" required type="text"/>
+         </label>
+         <label for="firstRunSiteBranding">Site branding
+          <input autocomplete="off" id="firstRunSiteBranding" maxlength="500" name="siteBranding" placeholder="e.g. Acme" required type="text"/>
+         </label>
+         <label for="firstRunContactEmail">Contact email address
+          <input autocomplete="email" id="firstRunContactEmail" maxlength="254" name="contactEmail" placeholder="hello@example.com" required type="email"/>
+         </label>
+         <div class="first-run-setup-fields-row">
+          <label for="firstRunPrefix">Shipment ID prefix
+           <input autocomplete="off" autocapitalize="characters" id="firstRunPrefix" maxlength="3" name="prefix" pattern="[A-Za-z]{1,3}" placeholder="ABC" required type="text"/>
+          </label>
+          <label for="firstRunLength">Generated ID length
+           <select id="firstRunLength" name="length" required>
+            <option value="" disabled selected>Select length</option>
+            <option value="5">5 characters</option>
+            <option value="6">6 characters</option>
+            <option value="7">7 characters</option>
+            <option value="8">8 characters</option>
+            <option value="9">9 characters</option>
+            <option value="10">10 characters</option>
+           </select>
+          </label>
+         </div>
+         <label class="first-run-setup-language-field" for="firstRunPreferredLanguage">Preferred language
+          <select autocomplete="language" id="firstRunPreferredLanguage" name="preferredLanguage" required>
+           <option value="en" selected>English</option>
+           <option value="fr">Français</option>
+           <option value="de">Deutsch</option>
+           <option value="es">Español</option>
+           <option value="it">Italiano</option>
+           <option value="pt">Português</option>
+           <option value="nl">Nederlands</option>
+           <option value="ru">Русский</option>
+           <option value="zh-CN">简体中文</option>
+           <option value="zh-TW">繁體中文</option>
+           <option value="ja">日本語</option>
+           <option value="ko">한국어</option>
+           <option value="ar">العربية</option>
+           <option value="hi">हिन्दी</option>
+           <option value="tr">Türkçe</option>
+           <option value="pl">Polski</option>
+           <option value="uk">Українська</option>
+           <option value="vi">Tiếng Việt</option>
+           <option value="id">Bahasa Indonesia</option>
+           <option value="th">ไทย</option>
+           <option value="sv">Svenska</option>
+           <option value="da">Dansk</option>
+           <option value="no">Norsk</option>
+           <option value="fi">Suomi</option>
+           <option value="cs">Čeština</option>
+           <option value="el">Ελληνικά</option>
+           <option value="ro">Română</option>
+           <option value="hu">Magyar</option>
+           <option value="he">עברית</option>
+           <option value="ms">Bahasa Melayu</option>
+           <option value="sw">Kiswahili</option>
+           <option value="bn">বাংলা</option>
+           <option value="fil">Filipino</option>
+           <option value="ta">தமிழ்</option>
+           <option value="te">తెలుగు</option>
+           <option value="mr">मराठी</option>
+           <option value="ur">اردو</option>
+           <option value="fa">فارسی</option>
+           <option value="af">Afrikaans</option>
+           <option value="ca">Català</option>
+          </select>
+         </label>
+         <p class="first-run-setup-help">You can change these details later in System Access.</p>
+         <p aria-live="polite" class="first-run-setup-message" id="firstRunSetupMessage" role="alert"></p>
+         <button class="first-run-setup-submit" id="firstRunSetupSubmit" type="submit">Save preferences and continue</button>
+        </form>
+       </div>
+      </section>
+      <section aria-label="Setup verification" class="dashboard-tab-panel first-run-setup-panel setup-verification-panel" hidden id="setupVerificationPanel">
+       <div class="first-run-setup-content">
+        <p class="first-run-setup-description">We couldn’t confirm whether your site has been set up. Check your connection and try again.</p>
+        <button class="first-run-setup-submit" id="retrySetupVerificationButton" type="button">Try again</button>
+       </div>
+      </section>
+      <div aria-label="System Access sections" class="advanced-settings-tabs system-access-tabs" id="systemAccessTabs" role="tablist" hidden>
+       <button aria-controls="preferencesPanel" aria-selected="true" class="advanced-settings-tab is-active" data-system-access-tab="preferences" id="systemAccessPreferencesTab" role="tab" type="button">Preferences</button>
+       <button aria-controls="siteAssetsPanel" aria-selected="false" class="advanced-settings-tab" data-system-access-tab="assets" id="systemAccessAssetsTab" role="tab" type="button">Assets</button>
+      </div>
+      <section aria-label="Preferences settings" aria-labelledby="systemAccessPreferencesTab" class="dashboard-tab-panel" id="preferencesPanel" role="tabpanel" hidden>
+       <form class="preferences-form is-loading" id="preferencesForm">
+        <div class="preferences-inline-fields preferences-branding-fields">
+         <label for="siteTitleField">Site title
+          <span class="preferences-lock-field">
+           <input autocomplete="off" id="siteTitleField" name="siteTitle" placeholder="e.g. Acme Logistics" readonly required type="text"/>
+           <button aria-label="Unlock site title" aria-pressed="false" class="preferences-lock-toggle is-locked" data-lock-target="siteTitleField" title="Unlock site title" type="button">
+            <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-closed" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+            <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-open" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 7.1-2.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+           </button>
+          </span>
+         </label>
+         <label for="siteBrandingField">Site branding
+          <span class="preferences-lock-field">
+           <input autocomplete="off" id="siteBrandingField" name="siteBranding" placeholder="e.g. Acme" readonly required type="text"/>
+           <button aria-label="Unlock site branding" aria-pressed="false" class="preferences-lock-toggle is-locked" data-lock-target="siteBrandingField" title="Unlock site branding" type="button">
+            <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-closed" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+            <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-open" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 7.1-2.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+           </button>
+          </span>
+         </label>
+        </div>
+        <h3 class="preferences-section-title">Contact details</h3>
+        <div class="preferences-inline-fields preferences-contact-fields">
+         <label for="contactEmailField">Email address
+          <span class="preferences-lock-field">
+           <input autocomplete="email" class="is-locked" id="contactEmailField" name="contactEmail" placeholder="hello@example.com" readonly required type="email"/>
+           <button aria-label="Unlock contact email" aria-pressed="false" class="preferences-lock-toggle is-locked" data-lock-target="contactEmailField" title="Unlock contact email" type="button">
+            <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-closed" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+            <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-open" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 7.1-2.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+           </button>
+          </span>
+         </label>
+         <label for="contactPhoneField">Phone number
+          <span class="preferences-lock-field">
+           <input autocomplete="tel" class="is-locked" id="contactPhoneField" inputmode="tel" name="contactPhone" placeholder="+1 234 567 8900" readonly type="tel"/>
+           <button aria-label="Unlock contact phone" aria-pressed="false" class="preferences-lock-toggle is-locked" data-lock-target="contactPhoneField" title="Unlock contact phone" type="button">
+            <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-closed" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+            <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-open" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 7.1-2.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+           </button>
+          </span>
+         </label>
+        </div>
+        <label for="scriptsField">Live Chat Script
+         <span class="preferences-lock-field">
+          <input autocomplete="off" class="is-locked" id="scriptsField" inputmode="text" name="scripts" placeholder="Paste your live chat embed code" readonly spellcheck="false" type="text"/>
+          <button aria-label="Unlock scripts" aria-pressed="false" class="preferences-lock-toggle is-locked" data-lock-target="scriptsField" title="Unlock scripts" type="button">
+           <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-closed" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+           <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-open" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 7.1-2.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+          </button>
+         </span>
+        </label>
+        <div class="preferences-inline-fields preferences-prefix-fields">
+         <label for="prefixField">Prefix
+          <input autocomplete="off" id="prefixField" maxlength="3" name="prefix" pattern="[A-Za-z]{1,3}" placeholder="ABC" required type="text" value="LS"/>
+         </label>
+         <label for="lengthField">Generated ID length
+          <input autocomplete="off" id="lengthField" inputmode="numeric" maxlength="2" max="10" min="5" name="length" pattern="5|6|7|8|9|10" placeholder="5–10" required title="The number of generated characters after your prefix. Lengths 5–6 use 2 uppercase letters, 7–8 use 3, and 9–10 use 4. All remaining generated characters are digits." type="tel" value="5"/>
+         </label>
+        </div>
+        <label for="siteDescriptionField">Site description / tagline
+         <span class="preferences-lock-field preferences-lock-field-textarea">
+          <textarea autocomplete="off" id="siteDescriptionField" maxlength="500" name="siteDescription" placeholder="Describe your business in one sentence" readonly rows="3"></textarea>
+          <button aria-label="Unlock site description / tagline" aria-pressed="false" class="preferences-lock-toggle is-locked" data-lock-target="siteDescriptionField" title="Unlock site description / tagline" type="button">
+           <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-closed" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+           <svg aria-hidden="true" class="preferences-lock-icon preferences-lock-icon-open" fill="none" viewBox="0 0 24 24"><rect height="10" rx="2" stroke="currentColor" stroke-width="1.8" width="14" x="5" y="10"/><path d="M8 10V7a4 4 0 0 1 7.1-2.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+          </button>
+         </span>
+         <small class="preferences-field-help">Shown on your homepage and in search results.</small>
+        </label>
+        <button aria-controls="languagesPanel" class="preferences-advanced-card" id="openTranslatorSettingsButton" type="button">
+         <span class="preferences-advanced-card-copy">
+          <strong>Translator</strong>
+          <span>Choose the languages visitors can use on your website.</span>
+         </span>
+         <svg aria-hidden="true" class="preferences-advanced-card-arrow" viewBox="0 0 24 24" fill="none">
+          <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+         </svg>
+        </button>
+        <button aria-controls="advancedPanel" class="preferences-advanced-card" id="openAdvancedSettingsButton" type="button">
+         <span class="preferences-advanced-card-copy">
+          <strong>Advanced</strong>
+          <span>Change your password and manage email delivery settings.</span>
+         </span>
+         <svg aria-hidden="true" class="preferences-advanced-card-arrow" viewBox="0 0 24 24" fill="none">
+          <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+         </svg>
+        </button>
+        <footer class="preferences-sticky-actions">
+         <div aria-hidden="true" class="preferences-actions-divider"></div>
+         <div class="preferences-action-buttons">
+          <button class="preferences-save-button" id="preferencesSaveButton" type="button">Save changes</button>
+         </div>
+        </footer>
+       </form>
+      </section>
+      <section aria-label="Advanced settings" class="dashboard-tab-panel advanced-settings-page" id="advancedPanel" hidden>
+       <div class="advanced-settings-page-content">
+      <div aria-label="Advanced settings" class="advanced-settings-tabs" role="tablist">
+       <button aria-controls="advancedPasswordPanel" aria-selected="true" class="advanced-settings-tab is-active" data-advanced-tab="password" id="advancedPasswordTab" role="tab" type="button">Change password</button>
+       <button aria-controls="smtpSetupPanel" aria-selected="false" class="advanced-settings-tab" data-advanced-tab="smtp" id="smtpSetupTab" role="tab" type="button">SMTP setup</button>
+      </div>
+      <section aria-labelledby="advancedPasswordTab" class="advanced-settings-tab-panel" id="advancedPasswordPanel" role="tabpanel">
+       <h3 class="advanced-settings-panel-title">Change password</h3>
+     <form class="advanced-settings-password-form" id="passwordForm">
+       <div class="advanced-settings-password-fields">
+       <div class="password-field">
+        <input aria-label="Current password" id="currentPasswordField" autocomplete="current-password" placeholder="Current password" required type="password"/>
+        <button aria-label="Show current password" class="password-visibility-toggle" data-password-toggle="currentPasswordField" type="button">
+         <svg aria-hidden="true" class="password-visibility-toggle-icon password-visibility-toggle-icon-show" viewBox="0 0 24 24">
+          <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/>
+          <circle cx="12" cy="12" fill="none" r="2.5" stroke="currentColor" stroke-width="2"/>
+         </svg>
+         <svg aria-hidden="true" class="password-visibility-toggle-icon password-visibility-toggle-icon-hide" viewBox="0 0 24 24">
+          <path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a18 18 0 0 1-3 3.7M6.3 6.4C3.9 8.1 2.5 12 2.5 12s3.5 6 9.5 6c1.1 0 2.1-.2 3-.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+         </svg>
+        </button>
+       </div>
+       <div class="password-field">
+        <input aria-label="New password" id="newPasswordField" autocomplete="new-password" minlength="6" placeholder="New password" required type="password"/>
+        <button aria-label="Show new password" class="password-visibility-toggle" data-password-toggle="newPasswordField" type="button">
+         <svg aria-hidden="true" class="password-visibility-toggle-icon password-visibility-toggle-icon-show" viewBox="0 0 24 24">
+          <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/>
+          <circle cx="12" cy="12" fill="none" r="2.5" stroke="currentColor" stroke-width="2"/>
+         </svg>
+         <svg aria-hidden="true" class="password-visibility-toggle-icon password-visibility-toggle-icon-hide" viewBox="0 0 24 24">
+          <path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a18 18 0 0 1-3 3.7M6.3 6.4C3.9 8.1 2.5 12 2.5 12s3.5 6 9.5 6c1.1 0 2.1-.2 3-.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+         </svg>
+        </button>
+       </div>
+       <div class="password-field">
+        <input aria-label="Confirm new password" id="confirmPasswordField" autocomplete="new-password" minlength="6" placeholder="Confirm new password" required type="password"/>
+        <button aria-label="Show confirmed password" class="password-visibility-toggle" data-password-toggle="confirmPasswordField" type="button">
+         <svg aria-hidden="true" class="password-visibility-toggle-icon password-visibility-toggle-icon-show" viewBox="0 0 24 24">
+          <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/>
+          <circle cx="12" cy="12" fill="none" r="2.5" stroke="currentColor" stroke-width="2"/>
+         </svg>
+         <svg aria-hidden="true" class="password-visibility-toggle-icon password-visibility-toggle-icon-hide" viewBox="0 0 24 24">
+          <path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a18 18 0 0 1-3 3.7M6.3 6.4C3.9 8.1 2.5 12 2.5 12s3.5 6 9.5 6c1.1 0 2.1-.2 3-.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+         </svg>
+        </button>
+       </div>
+       </div>
+       <p aria-live="polite" class="advanced-settings-message" id="advancedSettingsMessage" role="status"></p>
+       <footer class="preferences-sticky-actions advanced-settings-sticky-actions">
+        <div aria-hidden="true" class="preferences-actions-divider"></div>
+        <div class="preferences-action-buttons advanced-settings-form-actions">
+         <button class="preferences-save-button password-confirm" id="confirmPasswordButton" type="submit">Update password</button>
+        </div>
+       </footer>
+     </form>
+      </section>
+      <section aria-labelledby="smtpSetupTab" class="advanced-settings-tab-panel smtp-setup-panel" hidden id="smtpSetupPanel" role="tabpanel">
+       <div class="smtp-settings-heading">
+        <div>
+         <h3 class="advanced-settings-panel-title">SMTP configuration</h3>
+         <p>Configure email delivery for site notifications.</p>
+        </div>
+        <span class="smtp-settings-private-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg>Private</span>
+       </div>
+       <div class="advanced-settings-smtp-form is-loading" id="smtpSettingsForm" aria-busy="true" role="group" aria-label="SMTP settings" data-credential-form="non-login">
+        <div class="smtp-settings-fields">
+         <label for="smtpHostField">SMTP host
+          <input autocomplete="off" id="smtpHostField" maxlength="253" name="host" placeholder="smtp.example.com" required spellcheck="false" type="text"/>
+         </label>
+         <label for="smtpPortField">SMTP port
+          <input autocomplete="off" id="smtpPortField" inputmode="numeric" max="65535" min="1" name="port" placeholder="587" required step="1" type="number"/>
+         </label>
+         <label for="smtpUsernameField">SMTP username
+          <input autocomplete="off" autocapitalize="off" autocorrect="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" id="smtpUsernameField" maxlength="320" placeholder="username@example.com" readonly spellcheck="false" type="text"/>
+         </label>
+         <div class="smtp-password-field-group">
+          <label for="smtpPasswordField">SMTP password</label>
+          <div class="password-field smtp-password-field">
+           <input aria-label="SMTP password" autocomplete="off" autocapitalize="off" autocorrect="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" id="smtpPasswordField" maxlength="4096" placeholder="Enter SMTP password" readonly spellcheck="false" type="password"/>
+           <button aria-label="Show SMTP password" class="password-visibility-toggle" data-password-toggle="smtpPasswordField" type="button">
+            <svg aria-hidden="true" class="password-visibility-toggle-icon password-visibility-toggle-icon-show" viewBox="0 0 24 24">
+             <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/>
+             <circle cx="12" cy="12" fill="none" r="2.5" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <svg aria-hidden="true" class="password-visibility-toggle-icon password-visibility-toggle-icon-hide" viewBox="0 0 24 24">
+             <path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a18 18 0 0 1-3 3.7M6.3 6.4C3.9 8.1 2.5 12 2.5 12s3.5 6 9.5 6c1.1 0 2.1-.2 3-.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+            </svg>
+           </button>
+          </div>
+         </div>
+         <div class="smtp-email-field-group">
+          <label for="smtpFromEmailModeField">SMTP from email</label>
+          <select id="smtpFromEmailModeField" name="fromEmailMode" required>
+           <option value="default">Default email</option>
+           <option value="custom">Custom</option>
+          </select>
+          <div class="smtp-custom-email-entry" id="smtpFromEmailCustomEntry" hidden>
+           <input autocomplete="email" id="smtpFromEmailCustomField" maxlength="254" name="fromEmailCustom" placeholder="sender@example.com" type="email"/>
+           <button class="smtp-use-default-button" data-smtp-use-default="from" type="button">Use default email</button>
+          </div>
+         </div>
+        </div>
+        <p aria-live="polite" class="advanced-settings-message smtp-settings-message" id="smtpSettingsMessage" role="status"></p>
+        <footer class="preferences-sticky-actions advanced-settings-sticky-actions">
+         <div aria-hidden="true" class="preferences-actions-divider"></div>
+         <div class="preferences-action-buttons advanced-settings-form-actions">
+          <button class="preferences-save-button" id="smtpSaveButton" type="button">Save SMTP details</button>
+         </div>
+        </footer>
+       </div>
+      </section>
+
+       </div>
+      </section>
+      <section aria-label="Translator settings" class="dashboard-tab-panel dashboard-language-panel" id="languagesPanel" hidden>
+       <form class="language-settings-form is-loading" id="languageSettingsForm">
+        <div class="language-settings-header">
+         <div>
+          <p>Set the languages visitors can use on your website.</p>
+         </div>
+         <label class="language-toggle" for="translatorEnabledField">
+          <span class="language-toggle-copy">Enabled</span>
+          <input id="translatorEnabledField" name="translatorEnabled" type="checkbox" checked>
+          <span class="language-toggle-track" aria-hidden="true"><span></span></span>
+         </label>
+        </div>
+        <section class="language-settings-section language-default-section" aria-labelledby="translatorDefaultLanguageHeading">
+         <div class="language-settings-section-header language-default-section-header">
+          <div>
+           <h4 id="translatorDefaultLanguageHeading">Default language</h4>
+           <p class="language-settings-help">Used when a visitor has no saved language preference.</p>
+          </div>
+          <label class="language-default-control" for="translatorDefaultLanguageField">
+           <span>Website default</span>
+           <select id="translatorDefaultLanguageField" name="defaultLanguage"></select>
+          </label>
+         </div>
+        </section>
+        <section class="language-settings-section" aria-labelledby="translatorLanguagesHeading">
+         <div class="language-settings-section-header">
+          <div>
+           <h4 id="translatorLanguagesHeading">Available languages</h4>
+           <p class="language-settings-help">Choose which languages visitors can use.</p>
+          </div>
+          <button class="language-select-all" id="languageSelectAllButton" type="button">Select all</button>
+         </div>
+         <div class="language-options" id="languageOptions" aria-live="polite"></div>
+        </section>
+        <section class="translator-information" aria-label="Translator information">
+         <div class="translator-information-icon" aria-hidden="true">文</div>
+         <div>
+          <h4>Website translation</h4>
+          <p>Visitors can switch languages when their browser language differs from your default. Their choice is saved on that device, and shipment IDs stay unchanged.</p>
+         </div>
+        </section>
+        <footer class="language-settings-sticky-actions">
+         <div aria-hidden="true" class="preferences-actions-divider"></div>
+         <button class="preferences-save-button" id="languageSettingsSaveButton" type="button">Save changes</button>
+        </footer>
+       </form>
+      </section>
+      <section aria-label="Site assets" aria-labelledby="systemAccessAssetsTab" class="dashboard-tab-panel" id="siteAssetsPanel" role="tabpanel" hidden>
+       <form class="preferences-form site-assets-form is-loading" id="siteAssetsForm">
+        <div class="site-assets-grid site-assets-brand-grid">
+         <article class="site-asset-card" data-site-asset-card="siteIcon" data-default-src="../assets/favicon.svg">
+          <div class="site-asset-card-copy"><label for="siteAssetSiteIconField" title="Site branding and icon">Site branding and icon</label><p title="One shared SVG or PNG icon for the browser favicon, page loader, and site branding icon wherever supported.">One shared SVG or PNG icon for the browser favicon, page loader, and site branding icon wherever supported.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain site-asset-icon-preview"><img alt="" aria-hidden="true" id="siteAssetSiteIconPreview" data-site-icon="" src="../assets/favicon.svg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetSiteIconStatus">Using default SVG icon</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/svg+xml,.svg,image/png,.png" class="site-asset-file-input" data-site-asset-input="siteIcon" id="siteAssetSiteIconField" type="file"/><button class="logo-upload-button" data-site-asset-pick="siteIcon" type="button">Choose icon image</button><span class="logo-upload-name" data-site-asset-name="siteIcon">No file selected</span><button aria-label="Restore default site icon" class="logo-upload-clear site-asset-reset" data-site-asset-reset="siteIcon" type="button" disabled>×</button></div>
+          </div>
+         </article>
+         <article class="site-asset-card site-asset-brand-card">
+          <div class="site-asset-card-copy"><label for="ogImageField" title="Social sharing image (OG image)">Social sharing image (OG image)</label><p title="Shown in link previews on supported social and messaging platforms.">Shown in link previews on supported social and messaging platforms.</p></div>
+          <div class="site-assets-media-row site-assets-preview-pair-row">
+           <div class="site-asset-preview-pair">
+            <div class="site-asset-preview-column">
+             <span class="site-asset-preview-heading">Current image</span>
+             <div class="og-image-preview site-asset-preview site-asset-preview-square" id="ogImagePreview"><span class="og-image-preview-empty" id="ogImagePreviewEmpty">No saved OG image</span><img alt="" aria-hidden="true" id="ogImagePreviewImage" loading="lazy" decoding="async"></div>
+             <button aria-label="Remove saved social sharing image" class="site-asset-restore-default" id="ogImageRemoveButton" type="button" disabled>Remove current image</button>
+            </div>
+            <span aria-hidden="true" class="site-asset-preview-arrow">→</span>
+            <div class="site-asset-preview-column">
+             <span class="site-asset-preview-heading">New image</span>
+             <div class="site-asset-preview site-asset-new-preview site-assets-upload-field" id="ogImageUploadField">
+              <img alt="" aria-hidden="true" id="ogImageNewPreviewImage" hidden loading="lazy" decoding="async">
+              <span class="site-asset-new-empty" id="ogImageNewPreviewEmpty">No new image selected</span>
+              <button class="site-asset-new-pick" id="ogImageUploadButton" type="button">Choose image</button>
+              <span class="site-asset-new-name" id="ogImageFileName" hidden>No file selected</span>
+              <button aria-label="Remove selected new social sharing image" class="site-asset-new-remove" id="ogImageDiscardButton" type="button" hidden>×</button>
+              <input accept="image/*" class="site-asset-new-input" id="ogImageField" name="ogImage" type="file"/>
+             </div>
+            </div>
+           </div>
+          </div>
+         </article>
+        </div>
+        <h4 class="site-assets-section-title">Default front-end images</h4>
+        <div class="site-assets-grid">
+<article class="site-asset-card" data-site-asset-card="homeHero" data-default-src="../assets/images/home-hero-air-freight.jpg">
+          <div class="site-asset-card-copy"><label for="siteAssetHomeHeroField" title="Homepage hero background">Homepage hero background</label><p title="Used only behind the homepage hero content.">Used only behind the homepage hero content.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview" ><img alt="" aria-hidden="true" id="siteAssetHomeHeroPreview" src="../assets/images/home-hero-air-freight.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetHomeHeroStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="homeHero" id="siteAssetHomeHeroField" type="file"/><button class="logo-upload-button" data-site-asset-pick="homeHero" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="homeHero">No file selected</span><button aria-label="Restore default homepage hero image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="homeHero" type="button" disabled>×</button></div>
+          </div>
+         </article>
+<article class="site-asset-card" data-site-asset-card="airFreightService" data-default-src="../assets/images/air-freight-service.jpg">
+          <div class="site-asset-card-copy"><label for="siteAssetAirFreightServiceField" title="Air Freight image">Air Freight image</label><p title="Used on the Air Freight service card on the Services page.">Used on the Air Freight service card on the Services page.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetAirFreightServicePreview" src="../assets/images/air-freight-service.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetAirFreightServiceStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="airFreightService" id="siteAssetAirFreightServiceField" type="file"/><button class="logo-upload-button" data-site-asset-pick="airFreightService" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="airFreightService">No file selected</span><button aria-label="Restore default Air Freight image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="airFreightService" type="button" disabled>×</button></div>
+          </div>
+         </article>
+<article class="site-asset-card" data-site-asset-card="oceanFreight" data-default-src="../assets/images/home-ocean-freight.jpg">
+          <div class="site-asset-card-copy"><label for="siteAssetOceanFreightField" title="Ocean freight image">Ocean freight image</label><p title="Used on the homepage and services page.">Used on the homepage and services page.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetOceanFreightPreview" src="../assets/images/home-ocean-freight.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetOceanFreightStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="oceanFreight" id="siteAssetOceanFreightField" type="file"/><button class="logo-upload-button" data-site-asset-pick="oceanFreight" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="oceanFreight">No file selected</span><button aria-label="Restore default ocean freight image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="oceanFreight" type="button" disabled>×</button></div>
+          </div>
+         </article>
+<article class="site-asset-card" data-site-asset-card="roadFreight" data-default-src="../assets/images/home-road-freight.jpg">
+          <div class="site-asset-card-copy"><label for="siteAssetRoadFreightField" title="Road freight image">Road freight image</label><p title="Used on the homepage, services, and testimonials pages.">Used on the homepage, services, and testimonials pages.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetRoadFreightPreview" src="../assets/images/home-road-freight.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetRoadFreightStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="roadFreight" id="siteAssetRoadFreightField" type="file"/><button class="logo-upload-button" data-site-asset-pick="roadFreight" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="roadFreight">No file selected</span><button aria-label="Restore default road freight image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="roadFreight" type="button" disabled>×</button></div>
+          </div>
+         </article>
+<article class="site-asset-card" data-site-asset-card="warehouseOperations" data-default-src="../assets/images/home-warehouse-operations.jpg">
+          <div class="site-asset-card-copy"><label for="siteAssetWarehouseOperationsField" title="Warehouse image">Warehouse image</label><p title="Used on the homepage and Get Help page.">Used on the homepage and Get Help page.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetWarehouseOperationsPreview" src="../assets/images/home-warehouse-operations.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetWarehouseOperationsStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="warehouseOperations" id="siteAssetWarehouseOperationsField" type="file"/><button class="logo-upload-button" data-site-asset-pick="warehouseOperations" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="warehouseOperations">No file selected</span><button aria-label="Restore default warehouse image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="warehouseOperations" type="button" disabled>×</button></div>
+          </div>
+         </article>
+<article class="site-asset-card" data-site-asset-card="petDelivery" data-default-src="../assets/images/pet-delivery-illustration.svg">
+          <div class="site-asset-card-copy"><label for="siteAssetPetDeliveryField" title="Pet delivery illustration">Pet delivery illustration</label><p title="Used on the specialist delivery service card. SVG and PNG uploads are supported.">Used on the specialist delivery service card. SVG and PNG uploads are supported.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain"><img alt="" aria-hidden="true" id="siteAssetPetDeliveryPreview" src="../assets/images/pet-delivery-illustration.svg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetPetDeliveryStatus">Using default illustration</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="petDelivery" id="siteAssetPetDeliveryField" type="file"/><button class="logo-upload-button" data-site-asset-pick="petDelivery" type="button">Choose illustration</button><span class="logo-upload-name" data-site-asset-name="petDelivery">No file selected</span><button aria-label="Restore default pet delivery illustration" class="logo-upload-clear site-asset-reset" data-site-asset-reset="petDelivery" type="button" disabled>×</button></div>
+          </div>
+         </article>
+<article class="site-asset-card" data-site-asset-card="trackTraceBackground" data-default-src="../assets/images/track-trace-background.jpg">
+          <div class="site-asset-card-copy"><label for="siteAssetTrackTraceBackgroundField" title="Track &amp; Trace page background">Track &amp; Trace page background</label><p title="Background image behind shipment lookup and tracking details.">Background image behind shipment lookup and tracking details.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetTrackTraceBackgroundPreview" src="../assets/images/track-trace-background.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetTrackTraceBackgroundStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="trackTraceBackground" id="siteAssetTrackTraceBackgroundField" type="file"/><button class="logo-upload-button" data-site-asset-pick="trackTraceBackground" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="trackTraceBackground">No file selected</span><button aria-label="Restore default Track &amp; Trace background" class="logo-upload-clear site-asset-reset" data-site-asset-reset="trackTraceBackground" type="button" disabled>×</button></div>
+          </div>
+         </article>
+<article class="site-asset-card" data-site-asset-card="notFound" data-default-src="../assets/images/route-not-found.svg">
+          <div class="site-asset-card-copy"><label for="siteAssetNotFoundField" title="404 page illustration">404 page illustration</label><p title="Shown when visitors open a page that does not exist. SVG and PNG uploads are supported.">Shown when visitors open a page that does not exist. SVG and PNG uploads are supported.</p></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain"><img alt="" aria-hidden="true" id="siteAssetNotFoundPreview" src="../assets/images/route-not-found.svg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetNotFoundStatus">Using default illustration</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="notFound" id="siteAssetNotFoundField" type="file"/><button class="logo-upload-button" data-site-asset-pick="notFound" type="button">Choose illustration</button><span class="logo-upload-name" data-site-asset-name="notFound">No file selected</span><button aria-label="Restore default 404 illustration" class="logo-upload-clear site-asset-reset" data-site-asset-reset="notFound" type="button" disabled>×</button></div>
+          </div>
+         </article>
+         </div>
+        <footer class="preferences-sticky-actions site-assets-sticky-actions"><div aria-hidden="true" class="preferences-actions-divider"></div><button class="preferences-save-button" id="siteAssetsSaveButton" type="button">Save site assets</button></footer>
+       </form>
+      </section>
+      <section aria-live="polite" class="dashboard-tab-panel dashboard-created-tab-panel" id="createdTabPanel" hidden>
+       <div class="dashboard-created-tab-content">
+        <article aria-label="Shipment tracking ID" class="shipment-tracking-card" id="shipmentTrackingCard" hidden>
+         <div class="shipment-tracking-card-copy">
+          <span class="shipment-tracking-label">Tracking ID</span>
+          <strong class="shipment-tracking-number" id="shipmentTrackingNumber">—</strong>
+         </div>
+         <div aria-busy="false" class="shipment-tracking-actions" id="shipmentTrackingActions">
+          <span aria-hidden="true" class="shipment-action-skeleton"></span>
+          <span aria-hidden="true" class="shipment-action-skeleton"></span>
+          <span aria-hidden="true" class="shipment-action-skeleton"></span>
+          <button aria-label="Copy tracking number" class="shipment-tracking-copy" id="shipmentTrackingCopy" title="Copy tracking number" type="button">
+          <span aria-hidden="true" class="shipment-tracking-copy-icon is-visible">
+           <svg fill="none" viewBox="0 0 24 24">
+            <rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></rect>
+            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+           </svg>
+          </span>
+          <span aria-hidden="true" class="shipment-tracking-check-icon">
+           <svg fill="none" viewBox="0 0 24 24">
+            <path d="m5 12 4 4L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+           </svg>
+          </span>
+          </button>
+          <button aria-label="Shipment notifications" class="shipment-tracking-notify" id="shipmentTrackingNotifyButton" title="Send shipment notification" type="button">
+           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+          </button>
+          <button aria-label="Open shipment map" class="shipment-tracking-location" id="shipmentTrackingLocationButton" title="Open shipment map" type="button">
+           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10.2c0 5.1-8 11-8 11s-8-5.9-8-11a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+         </div>
+        </article>
+        <form class="created-tab-form" id="shipmentForm" hidden>
+         <div class="created-tab-form-row">
+          <label for="shipmentRouteMode">Shipment Type<select id="shipmentRouteMode" name="routeMode" required><option selected value="0">Land</option><option value="1">Air</option></select></label>
+          <label for="shipmentDeliveryType">Delivery type<input id="shipmentDeliveryType" name="deliveryType" placeholder="Delivery type" required type="text"/></label>
+         </div>
+         <section aria-labelledby="shipmentSenderDetailsTitle" class="shipment-party-group shipment-sender-group">
+          <div class="shipment-party-heading"><h3 id="shipmentSenderDetailsTitle">Sender details</h3></div>
+          <div class="created-tab-form-row">
+           <label for="shipmentSender">Sender name<input id="shipmentSender" name="sender" placeholder="Sender name" required type="text"/></label>
+           <label for="shipmentOrigin">Origin address<span class="address-input-control"><input class="shipment-address-field" id="shipmentOrigin" name="origin" pattern="[^,]+,[^,]+(?:,[^,]+(?:,[^,]+)?)?" placeholder="City, State / State ZIP, Country" required title="Use City, State; State ZIP, Country; or State, Country. A fuller address is also accepted." type="text"/><button aria-label="Open origin address builder" class="address-paste-button" data-address-paste="shipmentOrigin" title="Enter address details" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M9 5H6.75A1.75 1.75 0 0 0 5 6.75v12.5A1.75 1.75 0 0 0 6.75 21h10.5A1.75 1.75 0 0 0 19 19.25V6.75A1.75 1.75 0 0 0 17.25 5H15M9 3.75A1.75 1.75 0 0 1 10.75 2h2.5A1.75 1.75 0 0 1 15 3.75v2.5A.75.75 0 0 1 14.25 7h-4.5A.75.75 0 0 1 9 6.25v-2.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg></button></span></label>
+          </div>
+         </section>
+         <section aria-labelledby="shipmentReceiverDetailsTitle" class="shipment-party-group shipment-receiver-group">
+          <div class="shipment-party-heading"><h3 id="shipmentReceiverDetailsTitle">Receiver details</h3></div>
+          <label for="shipmentReceiver">Receiver name<input id="shipmentReceiver" name="receiver" placeholder="Receiver name" required type="text"/></label>
+          <label for="shipmentDestination">Destination address<span class="address-input-control"><input class="shipment-address-field" id="shipmentDestination" name="destination" pattern="[^,]+,[^,]+,[^,]+(?:,[^,]+)?" placeholder="Port Autonome d’Abidjan, Abidjan, Lagunes BP V85, Côte d’Ivoire" required title="Use a full address with street address, city, and state/province. Add postal code or country when supplied." type="text"/><button aria-label="Open destination address builder" class="address-paste-button" data-address-paste="shipmentDestination" title="Enter address details" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M9 5H6.75A1.75 1.75 0 0 0 5 6.75v12.5A1.75 1.75 0 0 0 6.75 21h10.5A1.75 1.75 0 0 0 19 19.25V6.75A1.75 1.75 0 0 0 17.25 5H15M9 3.75A1.75 1.75 0 0 1 10.75 2h2.5A1.75 1.75 0 0 1 15 3.75v2.5A.75.75 0 0 1 14.25 7h-4.5A.75.75 0 0 1 9 6.25v-2.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg></button></span></label>
+          <div class="created-tab-form-row">
+           <label for="shipmentEmail">Email<input autocomplete="email" id="shipmentEmail" name="email" placeholder="Email address" required type="email"/></label>
+           <label for="shipmentPhone">Phone number<input autocomplete="tel" id="shipmentPhone" name="phone" placeholder="Phone number" type="tel"/></label>
+          </div>
+         </section>
+         <div class="created-tab-form-row">
+          <label for="shipmentDeparture">Departure<span class="datetime-input-control"><input autocomplete="off" class="shipment-datetime-field" id="shipmentDeparture" inputmode="none" maxlength="17" readonly aria-readonly="true" name="departure" pattern="[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9]{1,2}:[0-9]{2} (AM|PM)" required title="Choose a date and time. The date displays as YY-MM-DD and the selected time includes AM or PM." type="text"/><span aria-hidden="true" class="datetime-mask-preview" data-datetime-mask-preview="shipmentDeparture"></span><span class="datetime-picker-actions"><button class="datetime-picker-button" data-datetime-picker="date" data-field="shipmentDeparture" type="button">Date</button><button class="datetime-picker-button" data-datetime-picker="time" data-field="shipmentDeparture" type="button">Time</button></span><input aria-label="Choose departure date" class="native-datetime-picker" data-native-date="shipmentDeparture" type="date" tabindex="-1"/><input aria-label="Choose departure time" class="native-datetime-picker" data-native-time="shipmentDeparture" type="time" tabindex="-1"/></span></label>
+          <label for="shipmentDelivery">Delivery<span class="datetime-input-control"><input autocomplete="off" class="shipment-datetime-field" id="shipmentDelivery" inputmode="none" maxlength="17" readonly aria-readonly="true" name="delivery" pattern="[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9]{1,2}:[0-9]{2} (AM|PM)" required title="Choose a date and time. The date displays as YY-MM-DD and the selected time includes AM or PM." type="text"/><span aria-hidden="true" class="datetime-mask-preview" data-datetime-mask-preview="shipmentDelivery"></span><span class="datetime-picker-actions"><button class="datetime-picker-button" data-datetime-picker="date" data-field="shipmentDelivery" type="button">Date</button><button class="datetime-picker-button" data-datetime-picker="time" data-field="shipmentDelivery" type="button">Time</button></span><input aria-label="Choose delivery date" class="native-datetime-picker" data-native-date="shipmentDelivery" type="date" tabindex="-1"/><input aria-label="Choose delivery time" class="native-datetime-picker" data-native-time="shipmentDelivery" type="time" tabindex="-1"/></span></label>
+         </div>
+         <label for="shipmentNote">Note<textarea id="shipmentNote" name="note" placeholder="Delivery note"></textarea></label>
+         <label for="shipmentImages">Images</label>
+         <div class="logo-upload-field shipment-images-upload" id="shipmentImagesUpload">
+          <input accept="image/*" id="shipmentImages" multiple type="file"/>
+          <button aria-label="Remove selected images" class="logo-upload-clear" id="shipmentImagesClear" type="button">×</button>
+         <label class="logo-upload-trigger" for="shipmentImages">
+          <span class="logo-upload-button">Choose images</span>
+          <span class="logo-upload-name" id="shipmentImagesName">No images selected</span>
+         </label>
+         </div>
+         <div aria-live="polite" class="shipment-image-pills" id="shipmentImagePills"></div>
+        </form>
+        <form class="created-tab-form" id="testimonialForm" hidden>
+         <label for="testimonialName">Name<input id="testimonialName" name="name" placeholder="Customer name" required type="text"/></label>
+         <label for="testimonialCompany">Company<input id="testimonialCompany" name="company" placeholder="Company name" required type="text"/></label>
+         <label for="testimonialQuote">Quote<textarea id="testimonialQuote" name="quote" placeholder="Write the testimonial" required></textarea></label>
+        </form>
+        <section aria-label="Shipment map and route controls" class="shipment-map-workspace" id="shipmentMapWorkspace" hidden>
+         <iframe allow="geolocation" class="shipment-map-frame" id="shipmentMapFrame" loading="lazy" referrerpolicy="same-origin" title="Shipment map, location, status and live route controls"></iframe>
+        </section>
+        <p aria-live="polite" class="created-tab-message" id="createdTabMessage" role="status"></p>
+        <footer class="created-tab-sticky-actions">
+         <div aria-hidden="true" class="created-tab-actions-divider"></div>
+         <div class="created-tab-actions">
+          <button class="created-tab-cancel" type="button">Cancel</button>
+          <button class="created-tab-create" id="createdTabCreate" type="button">Create</button>
+         </div>
+        </footer>
+       </div>
+      </section>
+      <button aria-label="Create shipment" class="dashboard-create-fab" hidden id="dashboardCreateFab" title="Create shipment" type="button">
+       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+      </button>
+     </section>
+     <aside class="dashboard-sidebar" id="dashboardSidebar">
+        <button aria-label="Resize dashboard sidebar" class="dashboard-sidebar-handle" id="dashboardSidebarHandle" type="button"></button>
+        <div class="dashboard-sidebar-content">
+       <header class="dashboard-sidebar-header">
+         <div class="dashboard-sidebar-brand">
+          <span aria-hidden="true" class="dashboard-sidebar-mark">
+           <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V20.5M8 5.3l8 4.6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          <h2>Admin Console</h2>
+         </div>
+         <div aria-hidden="true" class="dashboard-sidebar-divider"></div>
+       </header>
+      <nav aria-label="Dashboard sections" class="dashboard-sidebar-nav" role="tablist">
+        <button aria-selected="true" class="is-active" data-tab-name="Dashboard" role="tab" type="button">Dashboard</button>
+        <button aria-selected="false" data-tab-name="Testimonials" role="tab" type="button">Testimonials</button>
+        <button aria-selected="false" data-tab-name="Archives" role="tab" type="button">Archives</button>
+        <button aria-selected="false" data-tab-name="System Access" role="tab" type="button">System Access</button>
+       </nav>
+         <footer class="dashboard-sidebar-footer">
+          <div aria-hidden="true" class="dashboard-signout-divider"></div>
+          <div class="dashboard-sidebar-footer-actions">
+           <button aria-label="Go home" class="dashboard-sidebar-footer-back" id="dashboardSidebarFooterBack" title="Go home" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></button>
+           <button class="dashboard-signout" id="signOutButton" type="button">Sign out</button>
+          </div>
+         </footer>
+        </div>
+     </aside>
+  </main>
+  <div aria-hidden="true" aria-labelledby="shipmentImagePreviewTitle" aria-modal="true" class="shipment-image-preview-modal" id="shipmentImagePreviewModal" role="dialog">
+   <button aria-label="Close image preview" class="shipment-image-preview-backdrop" data-shipment-image-preview-close type="button" tabindex="-1"></button>
+   <section class="shipment-image-preview-dialog" tabindex="-1">
+    <header class="shipment-image-preview-header">
+     <div>
+      <span class="shipment-image-preview-eyebrow">SHIPMENT IMAGE</span>
+      <h2 id="shipmentImagePreviewTitle">Image preview</h2>
+     </div>
+     <button class="shipment-image-preview-close" data-shipment-image-preview-close type="button">Close</button>
+    </header>
+    <div class="shipment-image-preview-stage">
+     <img alt="Shipment image preview" id="shipmentImagePreviewImage" decoding="async" />
+    </div>
+   </section>
+  </div>
+  <div aria-hidden="true" aria-labelledby="addressBuilderTitle" aria-modal="true" class="address-builder-modal" id="addressBuilderModal" role="dialog">
+   <button aria-label="Close address builder" class="address-builder-backdrop" data-address-builder-close type="button" tabindex="-1"></button>
+   <section class="address-builder-card" tabindex="-1">
+    <header class="address-builder-header">
+     <div>
+      <span class="address-builder-eyebrow">ADDRESS DETAILS</span>
+      <h2 id="addressBuilderTitle">Address</h2>
+     </div>
+    </header>
+    <form id="addressBuilderForm" novalidate>
+     <div class="address-builder-fields">
+      <label class="address-builder-field-wide" for="addressBuilderStreet">
+       Street address
+       <input autocomplete="address-line1" id="addressBuilderStreet" maxlength="180" name="street" placeholder="House number, street, building…" type="text"/>
+      </label>
+      <label for="addressBuilderCity">
+       City
+       <input autocomplete="address-level2" id="addressBuilderCity" maxlength="100" name="city" placeholder="City or town" type="text"/>
+      </label>
+      <label for="addressBuilderState">
+       State / Province
+       <input autocomplete="address-level1" id="addressBuilderState" maxlength="100" name="state" placeholder="State, province or region" type="text"/>
+      </label>
+      <label for="addressBuilderZip">
+       ZIP / Postal code
+       <input autocomplete="postal-code" id="addressBuilderZip" maxlength="24" name="zip" placeholder="ZIP or postal code" type="text"/>
+      </label>
+      <label for="addressBuilderCountry">
+       Country
+       <input autocomplete="country-name" id="addressBuilderCountry" maxlength="100" name="country" placeholder="Country" type="text"/>
+      </label>
+     </div>
+     <div class="address-builder-preview" aria-live="polite">
+      <span>Formatted address</span>
+      <output id="addressBuilderPreview">Your address will appear here</output>
+     </div>
+     <p aria-live="polite" class="address-builder-error" id="addressBuilderError" role="alert"></p>
+     <div class="address-builder-actions">
+      <button class="address-builder-cancel" data-address-builder-close type="button">Cancel</button>
+      <button class="address-builder-apply" id="addressBuilderApply" type="submit">Use address</button>
+     </div>
+    </form>
+   </section>
+  </div>
+
+  <div aria-label="Selected card actions" aria-live="polite" class="dashboard-selection-snackbar" id="dashboardSelectionSnackbar" role="status">
+   <span class="dashboard-selection-count" id="dashboardSelectionCount">0</span>
+   <div class="dashboard-selection-actions">
+    <button aria-label="Select all visible cards" id="selectAllCardsButton" title="Select all" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
+    <button aria-label="Archive selected cards" id="archiveSelectedCardsButton" title="Archive" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></button>
+    <button aria-label="Delete selected cards" class="dashboard-selection-delete" id="deleteSelectedCardsButton" title="Delete" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v5m4-5v5M9 4h6l1 3H8zM6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></button>
+   </div>
+   <button aria-label="Clear selected cards" class="dashboard-selection-clear" id="clearSelectedCardsButton" type="button">×</button>
+  </div>
+  <div aria-hidden="true" aria-labelledby="shipmentSelectionActionModalTitle" aria-modal="true" class="shipment-selection-action-modal" id="shipmentSelectionActionModal" role="dialog">
+   <div class="shipment-selection-action-modal-backdrop" data-shipment-selection-action-close></div>
+   <section class="shipment-selection-action-modal-card">
+    <h2 id="shipmentSelectionActionModalTitle">Shipment actions</h2>
+    <p>Send a message or status update.</p>
+    <div class="shipment-selection-action-modal-id" id="shipmentSelectionActionModalId">—</div>
+    <div class="shipment-selection-action-modal-actions">
+     <button class="shipment-selection-action-message" id="shipmentSelectionMessageButton" type="button">Message</button>
+     <button class="shipment-selection-action-update" id="shipmentSelectionStatusButton" type="button">Status Update</button>
+    </div>
+    <button class="shipment-selection-action-cancel" data-shipment-selection-action-close type="button">Close Actions</button>
+   </section>
+  </div>
+  <div aria-live="polite" class="dashboard-save-snackbar" id="dashboardSaveSnackbar" role="status">
+   <span aria-hidden="true" class="dashboard-save-spinner"></span>
+   <span id="dashboardSaveMessage">Saving…</span>
+  </div>
+  <div aria-live="polite" class="dashboard-save-snackbar dashboard-send-snackbar" id="dashboardSendingSnackbar" role="status">
+   <span aria-hidden="true" class="dashboard-save-spinner"></span>
+   <span id="dashboardSendingMessage">Sending email…</span>
+  </div>
+  <div aria-atomic="true" aria-live="polite" class="dashboard-undo-snackbar" id="dashboardUndoSnackbar" role="status">
+   <span class="dashboard-undo-message" id="dashboardUndoMessage"></span>
+   <span aria-hidden="true" class="dashboard-undo-countdown" id="dashboardUndoCountdown">5</span>
+   <button id="dashboardUndoButton" type="button">Undo</button>
+   <button aria-label="Dismiss undo" class="dashboard-undo-close" id="dashboardUndoClose" type="button">×</button>
+  </div>
+  <div aria-atomic="true" aria-live="polite" class="dashboard-notice-snackbar" id="dashboardNoticeSnackbar" role="status">
+   <span id="dashboardNoticeMessage"></span>
+   <button aria-label="Dismiss notification" id="dashboardNoticeClose" type="button">×</button>
+  </div>
+   <div aria-hidden="true" aria-labelledby="logoutModalTitle" aria-modal="true" class="logout-modal" id="logoutModal" role="dialog">
+    <div class="logout-modal-backdrop" data-logout-close></div>
+    <section class="logout-modal-card">
+      <h2 id="logoutModalTitle">Log out?</h2>
+      <p>Log out of your account?</p>
+      <div class="logout-modal-actions">
+       <button data-logout-close type="button">Cancel</button>
+       <button class="logout-confirm" id="confirmLogoutButton" type="button">Log out</button>
+      </div>
+    </section>
+   </div>
+   <div aria-hidden="true" aria-labelledby="savePreferencesModalTitle" aria-modal="true" class="preferences-confirmation-modal" id="savePreferencesModal" role="dialog">
+    <div class="preferences-confirmation-backdrop" data-save-preferences-close></div>
+    <section class="preferences-confirmation-card">
+     <h2 id="savePreferencesModalTitle">Save changes?</h2>
+     <p>Changes will be saved.</p>
+     <div class="preferences-confirmation-actions">
+      <button data-save-preferences-discard type="button">Discard</button>
+      <button class="preferences-confirmation-save" id="confirmPreferencesSaveButton" type="button">Save</button>
+     </div>
+    </section>
+   </div>
+   <div aria-hidden="true" aria-labelledby="discardCreatedTabModalTitle" aria-modal="true" class="preferences-confirmation-modal" id="discardCreatedTabModal" role="dialog">
+    <div class="preferences-confirmation-backdrop" data-discard-created-continue></div>
+    <section class="preferences-confirmation-card">
+     <h2 id="discardCreatedTabModalTitle">Discard changes?</h2>
+     <p>Unsaved changes will be lost.</p>
+     <div class="preferences-confirmation-actions">
+      <button id="continueCreatedTabButton" type="button">Continue</button>
+      <button class="preferences-confirmation-save" id="discardCreatedTabButton" type="button">Discard</button>
+     </div>
+    </section>
+   </div>
+   <div aria-hidden="true" aria-labelledby="leaveDashboardModalTitle" aria-modal="true" class="preferences-confirmation-modal" id="leaveDashboardModal" role="dialog">
+    <div class="preferences-confirmation-backdrop" data-leave-dashboard-continue></div>
+    <section class="preferences-confirmation-card">
+     <h2 id="leaveDashboardModalTitle">Leave dashboard?</h2>
+     <p>Leave the dashboard now?</p>
+     <div class="preferences-confirmation-actions">
+      <button id="stayDashboardButton" type="button">Continue</button>
+      <button class="preferences-confirmation-save" id="leaveDashboardButton" type="button">Leave</button>
+     </div>
+    </section>
+   </div>
+   <div aria-hidden="true" aria-labelledby="goHomeModalTitle" aria-modal="true" class="preferences-confirmation-modal" id="goHomeModal" role="dialog">
+    <div class="preferences-confirmation-backdrop" data-go-home-close></div>
+    <section class="preferences-confirmation-card">
+     <h2 id="goHomeModalTitle">Go home?</h2>
+     <p>Return to the home page?</p>
+     <div class="preferences-confirmation-actions">
+      <button data-go-home-close type="button">Cancel</button>
+      <button class="preferences-confirmation-save" id="confirmGoHomeButton" type="button">Go Home</button>
+     </div>
+    </section>
+   </div>
+  <script defer src="../assets/js/firebase-data.js?v=20261124-smtp-settings-v1"></script>
+  <script defer src="../assets/js/site-config.js?v=20261124-site-tagline-v1"></script>
+  <script defer src="../assets/js/dashboard.js?v=20261126-password-visibility-isolation-v1"></script>
+  <script defer src="../assets/js/header-menu.js?v=20261119-header-cta-active-v2"></script>
+ <script defer src="../assets/js/ui-restrictions.js?v=20261119-header-cta-state-v1"></script>
+  <script defer src="../assets/js/page-loader-brand-clean.js?v=20261125-brand-clean-v1"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only this curated website-settings document is directly readable by
+    // public visitors. It must never contain credentials or operational data.
+    match /preferences/settings {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // All other application data (including every document in `private`)
+    // is accessed through Cloudflare Pages Functions. Those private routes
+    // validate the Firebase session before using the server-side service account.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

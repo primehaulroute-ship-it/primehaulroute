@@ -1,0 +1,66 @@
+/* Translator widget support styles. The panel itself is created by assets/js/translator-languages.js. */
+.traacking-translator-list { scrollbar-width: none; -ms-overflow-style: none; }
+.traacking-translator-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.goog-text-highlight,
+body .goog-text-highlight {
+  background: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.goog-te-banner-frame.skiptranslate { display: none !important; }
+body { top: 0 !important; }
+
+/* Keep the language picker beside the active header CTA on every public page. */
+.logistics-nav .header-cta-group {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+#traacking-translator-trigger {
+  position: relative !important;
+  inset: auto !important;
+  z-index: auto !important;
+  display: inline-grid !important;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--accent, #d9f43d);
+  border-radius: 11px;
+  background: var(--accent, #d9f43d);
+  color: #101511;
+  box-shadow: none;
+  cursor: pointer;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+#traacking-translator-trigger svg { width: 21px; height: 21px; display: block; }
+#traacking-translator-trigger:hover { transform: translateY(-1px); }
+#traacking-translator-trigger:focus-visible {
+  outline: 3px solid rgba(217, 244, 61, .45);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .logistics-nav .header-cta-group {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+  }
+  .logistics-nav .header-cta-group .get-help-cta.is-cta,
+  .logistics-nav .header-cta-group .dashboard-cta {
+    flex: 1 1 auto;
+    width: auto;
+    margin: 0;
+    padding: 10px 15px;
+  }
+  #traacking-translator-trigger { flex-basis: 40px; }
+}

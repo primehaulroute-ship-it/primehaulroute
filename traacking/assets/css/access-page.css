@@ -1,0 +1,396 @@
+:root {
+  --login-accent: #d9f43d;
+  --login-ink: #111;
+  --login-muted: #686866;
+}
+
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+
+.login-page {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(420px, .85fr);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(217, 244, 61, .18), transparent 30%),
+    linear-gradient(135deg, #f2f2ed 0%, #dfe4dc 100%);
+}
+
+
+.login-aside {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 5vw, 72px);
+  background: #101511;
+  color: #fff;
+}
+
+
+.login-aside-mark {
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--login-accent);
+}
+
+
+.login-aside-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+.login-aside-kicker {
+  margin: 0 0 18px;
+  color: var(--login-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+
+.login-aside-title {
+  max-width: 520px;
+  margin: 0;
+  font-size: clamp(42px, 6vw, 88px);
+  font-weight: 800;
+  letter-spacing: -.065em;
+  line-height: .94;
+}
+
+
+.login-aside-index {
+  color: rgba(255, 255, 255, .48);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+
+.login-content {
+  min-width: 0;
+  min-height: 0;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(20px, 5vw, 72px) clamp(16px, 5vw, 72px);
+}
+
+
+.login-panel {
+  width: min(100%, clamp(280px, 34vw, 440px));
+  padding: clamp(20px, 4vw, 52px) 0;
+}
+
+
+.login-kicker {
+  margin: 0 0 14px;
+  color: #65710f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+
+.login-panel h1 {
+  margin: 0 0 clamp(22px, 4vw, 36px);
+  color: var(--login-ink);
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -.055em;
+  line-height: .98;
+}
+
+.login-copy {
+  margin: 18px 0 30px;
+  color: var(--login-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+.login-form {
+  display: grid;
+  gap: clamp(14px, 2vw, 20px);
+}
+
+
+.login-form input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #c6c9c1;
+  border-radius: clamp(10px, 1.8vw, 14px);
+  outline: 0;
+  background: #fff;
+  color: var(--login-ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+
+@media (max-width: 700px) {
+  
+.login-page input,
+  .login-page textarea,
+  .login-page select {
+    font-size: 16px;
+  }
+
+}
+
+
+.login-form input:focus {
+  border-color: var(--login-ink);
+  box-shadow: 0 0 0 3px rgba(217, 244, 61, .45);
+}
+
+
+.password-field {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+
+.password-field input {
+  padding-right: 52px;
+}
+
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  z-index: 1;
+  display: grid;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  box-sizing: border-box;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: clamp(8px, 1.5vw, 10px);
+  background: transparent;
+  color: var(--login-ink);
+  line-height: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+
+@media (hover: hover) and (pointer: fine) {.password-toggle:hover {
+  background: none;
+  color: var(--login-ink);
+}}
+
+
+.password-toggle-icon {
+  width: 18px;
+  height: 18px;
+}
+
+
+.password-toggle-icon-hide {
+  display: none;
+}
+
+
+.password-toggle.is-visible .password-toggle-icon-show {
+  display: none;
+}
+
+
+.password-toggle.is-visible .password-toggle-icon-hide {
+  display: block;
+}
+
+
+.login-form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0;
+  border: 1px solid var(--login-ink);
+  border-radius: clamp(8px, 1.5vw, 10px);
+  background: var(--login-ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+
+@media (hover: hover) and (pointer: fine) {.login-form button:hover {
+  border-color: var(--login-ink);
+  background: var(--login-ink);
+  filter: none;
+}}
+
+
+.login-form button:active {
+  transform: none;
+}
+
+
+.login-form button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+
+/* The eye control is a compact overlay, not a full-width form action. */
+.login-form .password-field > .password-toggle,
+.login-form .password-field > .password-toggle:active {
+  display: grid;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--login-ink);
+  box-shadow: none;
+  transform: translateY(-50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .login-form .password-field > .password-toggle:hover {
+    border: 0;
+    background: transparent;
+    color: var(--login-ink);
+    box-shadow: none;
+    transform: translateY(-50%);
+  }
+}
+
+
+.login-home-link {
+  display: block;
+  width: 100%;
+  min-height: clamp(42px, 5vw, 48px);
+  margin-top: clamp(10px, 2vw, 16px);
+  padding: 13px 16px;
+  border: 1px solid rgba(17, 17, 17, .28);
+  border-radius: clamp(8px, 1.5vw, 10px);
+  color: var(--login-ink);
+  font-size: clamp(12px, 1.4vw, 13px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+
+@media (hover: hover) and (pointer: fine) {.login-home-link:hover {
+  border-color: var(--login-ink);
+  background: rgba(17, 17, 17, .06);
+}}
+
+
+.access-feedback {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Keep access feedback as ordinary page text, never a notice/card surface. */
+.access-feedback::before,
+.access-feedback::after {
+  content: none !important;
+  display: none !important;
+}
+
+.access-feedback[hidden] {
+  display: none;
+}
+
+.access-feedback.is-error {
+  color: #a32323;
+}
+
+.access-feedback.is-success {
+  color: #1f6f2a;
+}
+
+.password-field input.is-success {
+  border-color: #24843b;
+  box-shadow: 0 0 0 2px rgba(36, 132, 59, .16);
+}
+
+@media (max-width: 600px) {
+  
+.login-page {
+    grid-template-columns: 1fr;
+  }
+
+  
+.login-aside {
+    display: none;
+  }
+
+  
+.login-content {
+    height: 100dvh;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: clamp(16px, 5vw, 28px);
+  }
+
+  
+.login-panel {
+    width: min(100%, 440px);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+  }
+
+  
+.login-home-link {
+    margin-top: auto;
+  }
+
+}
+/* Remove the browser's default tap flash from controls and navigation on touchscreens. */
+a, button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], summary, .menu-toggle {
+  -webkit-tap-highlight-color: transparent;
+  tap-highlight-color: transparent;
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+  <title>Testimonials | Traacking</title>
+    <meta property="og:title" content="Testimonials | Traacking"/>
+    <meta property="og:site_name" content="Traacking"/>
+    <meta name="twitter:title" content="Testimonials | Traacking"/>
+  <meta content="Customer stories about shipment visibility and coordinated delivery support." name="description"/>
+  <meta content="Customer stories about shipment visibility and coordinated delivery support." property="og:description"/>
+  <meta content="website" property="og:type"/>
+  <meta content="summary_large_image" name="twitter:card"/>
+  <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml" data-site-icon-link=""/>
+  <link href="../assets/css/site-footer.css?v=20261119-footer-shadow-v1" rel="stylesheet"/>
+  <link href="../assets/css/site-pages.css?v=20261119-header-cta-state-v1" rel="stylesheet"/>
+  <link href="../assets/css/header-menu.css?v=20261119-header-cta-state-v1" rel="stylesheet"/>
+  <link href="../assets/css/services-page.css?v=20261119-header-cta-state-v1" rel="stylesheet"/>
+  <link href="../assets/css/testimonials-page.css?v=20261119-header-cta-state-v1" rel="stylesheet"/>
+<link href="../assets/css/content-modal.css?v=20261119-header-cta-state-v1" rel="stylesheet"/>
+ <link rel="stylesheet" href="../assets/css/ui-restrictions.css?v=20261119-header-cta-state-v1">
+  <link href="../assets/css/translator.css?v=20261126-header-language-v1" rel="stylesheet"/>
+  <link href="../assets/css/page-loader.css?v=20261125-flat-v1" rel="stylesheet"/>
+</head>
+ <body data-site-page="testimonials" data-loader-context="public">
+  <div aria-live="polite" class="page-loader" hidden data-context="public" data-page-loader role="status">
+   <div class="page-loader-inner">
+    <div class="page-loader-brand">
+     <img alt="" src="../assets/favicon.svg"/>
+     <span class="page-loader-brand-name" data-loader-title></span>
+    </div>
+    <div aria-hidden="true" class="page-loader-progress"></div>
+    <p class="page-loader-message" data-loader-message></p>
+    <button class="page-loader-retry" data-loader-retry type="button">Retry</button>
+   </div>
+  </div>
+
+  <div data-site-header></div>
+  <main class="testimonials-page">
+   <section aria-labelledby="testimonials-title" class="testimonials-intro">
+    <p class="testimonials-kicker">
+     What our clients say
+    </p>
+    <h1 class="testimonials-title" id="testimonials-title">
+     Traacking that keeps moving.
+    </h1>
+    <p class="testimonials-copy">
+     Clear shipment visibility, reliable route intelligence, and practical delivery coordination for every stage of the journey.
+    </p>
+   </section>
+   <section aria-label="Traacking freight operations" class="testimonials-feature">
+    <img data-site-asset="roadFreight" src="../assets/images/home-road-freight.jpg" alt="Freight truck carrying a shipping container along a road" width="1000" height="650" loading="lazy" decoding="async"/>
+    <div class="testimonials-feature-copy">
+     <p class="testimonials-kicker">Reliable at every handoff</p>
+     <h2>Built around the journeys that matter.</h2>
+     <p>From pickup to final delivery, thoughtful coordination helps keep customers informed and goods moving.</p>
+    </div>
+   </section>
+   <section aria-label="Customer testimonials" class="testimonials-grid" id="testimonials-grid" aria-live="polite">
+    <p class="testimonials-state" id="testimonials-state">Loading testimonials…</p>
+   </section>
+   <div class="testimonials-actions">
+    <button class="testimonials-shuffle" id="testimonials-shuffle" type="button" disabled>
+     Shuffle
+    </button>
+   </div>
+   <section aria-labelledby="services-cta-title" class="services-cta">
+    <div>
+     <p class="services-kicker">
+      Need a clearer route?
+     </p>
+     <h2 id="services-cta-title">
+      Let’s plan the next delivery.
+     </h2>
+    </div>
+    <a href="../get-help/">
+     Need Help?
+    </a>
+   </section>
+  </main>
+  <div data-site-footer></div>
+  <script defer src="../assets/js/content-modal.js?v=20261119-header-cta-state-v1"></script>
+  <script defer src="../assets/js/header-menu.js?v=20261126-header-language-group-v1">
+  </script>
+  <script defer src="../assets/js/firebase-data.js?v=20261118-live-route-stop-checkpoint-v1"></script>
+  <script defer data-site-chrome src="../assets/js/site-chrome.js?v=20261126-cta-language-control-v1"></script>
+  <script defer src="../assets/js/site-config.js?v=20261118-stable-dynamic-images-v3"></script>
+  <script defer src="../assets/js/preferences.js?v=20261119-matched-brand-sizing-v5"></script>
+  <script>
+   (() => {
+    const grid = document.getElementById("testimonials-grid");
+    const state = document.getElementById("testimonials-state");
+    const shuffleButton = document.getElementById("testimonials-shuffle");
+    const DISPLAY_COUNT = 6;
+    let allTestimonials = [];
+
+    function shuffle(items) {
+      const result = [...items];
+      for (let index = result.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+      }
+      return result;
+    }
+
+    function renderTestimonials(testimonials) {
+      grid.innerHTML = "";
+
+      testimonials.forEach(({ quote, name, company }) => {
+        const card = document.createElement("article");
+        card.className = "testimonial-card";
+
+        const author = document.createElement("p");
+        author.className = "testimonial-author";
+        author.textContent = `${name} / ${company}`;
+        author.title = `${name} / ${company}`;
+
+        const quoteElement = document.createElement("p");
+        quoteElement.className = "testimonial-quote";
+        quoteElement.textContent = `“${quote}”`;
+
+        const readMore = document.createElement("button");
+        readMore.className = "testimonial-card-more";
+        readMore.type = "button";
+        readMore.textContent = "Read more";
+
+        const openModal = () => window.DeliveryApp?.openContentModal({
+          modalLabel: `${name} / ${company}`,
+          title: "Customer testimonial",
+          content: `“${quote}”`,
+          quote: true
+        });
+
+        const updateToggle = () => {
+          const truncated = quoteElement.scrollHeight > quoteElement.clientHeight + 1;
+          readMore.hidden = !truncated;
+        };
+
+        readMore.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openModal();
+        });
+
+        card.append(author, quoteElement, readMore);
+        grid.appendChild(card);
+        requestAnimationFrame(updateToggle);
+      });
+    }
+
+    function showRandomTestimonials() {
+      if (allTestimonials.length < DISPLAY_COUNT) return;
+      renderTestimonials(shuffle(allTestimonials).slice(0, DISPLAY_COUNT));
+    }
+
+    async function initTestimonials() {
+      try {
+        allTestimonials = await window.DeliveryApp.data.loadTestimonials();
+
+        if (!allTestimonials.length) {
+          state.textContent = "No testimonials available right now.";
+          shuffleButton.hidden = true;
+          return;
+        }
+
+        if (allTestimonials.length < DISPLAY_COUNT) {
+          grid.innerHTML = "";
+          renderTestimonials(allTestimonials);
+          shuffleButton.hidden = true;
+          return;
+        }
+
+        showRandomTestimonials();
+        shuffleButton.disabled = false;
+      } catch (error) {
+        console.error("Unable to load testimonials:", error);
+        state.textContent = "Unable to load testimonials right now.";
+        shuffleButton.hidden = true;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      shuffleButton.addEventListener("click", showRandomTestimonials);
+      initTestimonials();
+    }, { once: true });
+   })();
+  </script>
+ <script defer src="../assets/js/ui-restrictions.js?v=20261119-header-cta-state-v1"></script>
+  <script defer src="../assets/js/translator-languages.js?v=20261126-languages-icon-v1"></script>
+  <script defer src="../assets/js/page-loader-brand-clean.js?v=20261125-brand-clean-v1"></script>
+</body>
+</html>

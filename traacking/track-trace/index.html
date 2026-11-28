@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+  <title>Track & Trace | Traacking</title>
+    <meta property="og:title" content="Track & Trace | Traacking"/>
+    <meta property="og:site_name" content="Traacking"/>
+    <meta name="twitter:title" content="Track & Trace | Traacking"/>
+  <meta content="Track a shipment, view delivery status, and follow route progress with Traacking." name="description"/>
+  <meta content="Track a shipment, view delivery status, and follow route progress with Traacking." property="og:description"/>
+  <meta content="website" property="og:type"/>
+  <meta content="summary_large_image" name="twitter:card"/>
+  <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml" data-site-icon-link=""/>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin="anonymous"/>
+  <script>
+   if (new URLSearchParams(window.location.search).get("dashboardMap") === "1" && window.parent !== window) {
+    // Keep the embedded map in its dedicated map-only layout.
+    document.documentElement.classList.add("dashboard-map-mode", "dashboard-map-initializing");
+   }
+  </script>
+<link href="../assets/css/styles.css?v=20261119-location-status-row-v1" rel="stylesheet"/>
+  <link href="../assets/css/site-pages.css?v=20261119-header-cta-state-v1" rel="stylesheet"/>
+<link href="../assets/css/track-page.css?v=20261126-button-label-centering-v1" rel="stylesheet"/>
+  <link href="../assets/css/header-menu.css?v=20261119-header-cta-state-v1" rel="stylesheet"/>
+  <link href="../assets/css/site-footer.css?v=20261119-footer-shadow-v1" rel="stylesheet"/>
+<link rel="stylesheet" href="../assets/css/ui-restrictions.css?v=20261119-header-cta-state-v1">
+  <link href="../assets/css/translator.css?v=20261126-header-language-v1" rel="stylesheet"/>
+  <link href="../assets/css/page-loader.css?v=20261125-flat-v1" rel="stylesheet"/>
+</head>
+ <body data-site-page="track-trace" data-loader-context="public">
+  <div aria-live="polite" class="page-loader" hidden data-context="public" data-page-loader role="status">
+   <div class="page-loader-inner">
+    <div class="page-loader-brand">
+     <img alt="" src="../assets/favicon.svg"/>
+     <span class="page-loader-brand-name" data-loader-title></span>
+    </div>
+    <div aria-hidden="true" class="page-loader-progress"></div>
+    <p class="page-loader-message" data-loader-message></p>
+    <button class="page-loader-retry" data-loader-retry type="button">Retry</button>
+   </div>
+  </div>
+
+  <div aria-label="Shipment tracking" id="trackingStep">
+   <div data-site-header></div>
+   <main class="logistics-track-main">
+    <section class="logistics-track-content">
+     <div class="logistics-track-kicker">
+      Shipment lookup
+     </div>
+     <h1 class="logistics-track-title">
+      Track your delivery.
+     </h1>
+     <p class="logistics-track-copy">
+      Enter the shipment ID to view its live route, delivery status, and shipment details.
+     </p>
+     <form class="logistics-track-form" id="trackingForm" novalidate="">
+      <div class="logistics-track-field">
+       <input autocapitalize="characters" autocomplete="off" class="logistics-track-input" id="trackingIdInput" placeholder="Enter shipment ID" required="" spellcheck="false" type="text"/>
+       <button class="logistics-track-submit" id="submitTracking" type="submit">
+        <span class="logistics-track-text">
+         Continue
+        </span>
+        <span aria-hidden="true" class="logistics-track-loader">
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+        </span>
+       </button>
+      </div>
+      <div aria-atomic="true" aria-live="assertive" class="logistics-track-error" hidden id="trackingError" role="alert">
+      </div>
+     </form>
+    </section>
+   </main>
+   <section aria-labelledby="track-cta-title" class="logistics-track-cta">
+    <h2 id="track-cta-title">
+     Need a clearer route?
+    </h2>
+    <div>
+     <p>
+      Let’s plan the next delivery.
+     </p>
+     <a href="../get-help/">
+      Need Help?
+     </a>
+    </div>
+   </section>
+   <div data-site-footer></div>
+  </div>
+  <div class="route-loading" hidden="" id="app">
+   <section aria-live="polite" class="tracking-result-fallback" hidden id="trackingResultFallback">
+    <div class="tracking-result-fallback-card">
+     <p class="tracking-result-fallback-eyebrow">Shipment found</p>
+     <h1 id="trackingFallbackId">Shipment</h1>
+     <div class="tracking-result-fallback-status"><span>Status</span><strong id="trackingFallbackStatus">—</strong></div>
+     <div class="tracking-result-fallback-grid">
+      <div><small>Current location</small><strong id="trackingFallbackCurrent">—</strong></div>
+      <div><small>From</small><strong id="trackingFallbackOrigin">—</strong></div>
+      <div><small>To</small><strong id="trackingFallbackDestination">—</strong></div>
+     </div>
+     <p class="tracking-result-fallback-note">The shipment was found, but the map is temporarily unavailable. Your shipment details are still available.</p>
+     <button id="trackingFallbackBackButton" type="button">Back to tracking</button>
+    </div>
+   </section>
+   <div id="map">
+   </div>
+   <div class="map-tint">
+   </div>
+   <div aria-hidden="true" class="map-top-interaction-guard">
+   </div>
+   <span aria-label="Loading map" class="route-loader" role="status"></span>
+   <div aria-atomic="true" aria-live="assertive" class="route-error-notice" hidden="" id="routeErrorNotice" role="alert">
+    <strong>Unable to show route</strong>
+    <p id="routeErrorMessage"></p>
+   </div>
+   <div aria-live="polite" class="current-location-badge" id="currentLocationBadge">
+    <span>
+     <small>
+      Current location
+     </small>
+     <strong id="currentLocationLabel">
+      Locating...
+     </strong>
+    </span>
+   </div>
+   <div class="controls-left">
+    <button aria-label="Back" class="control round back-button dashboard-map-back" id="backButton" title="Back" type="button">
+     <svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20">
+      <path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+     </svg>
+    </button>
+   </div>
+   <div class="controls-right">
+    <button aria-label="Fit origin and destination" class="control round" id="locateButton" title="Fit route">
+     <svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20">
+      <circle cx="12" cy="12" fill="currentColor" r="3">
+      </circle>
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+      </path>
+     </svg>
+    </button>
+    <button aria-label="Status and Location" class="control round save-current-location-button" id="saveCurrentLocationButton" title="Status and Location" type="button">
+     <svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20">
+      <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path>
+      <circle cx="12" cy="9" fill="currentColor" r="2.5"></circle>
+     </svg>
+    </button>
+   </div>
+   <nav class="bottom-nav">
+    <button aria-label="Location" class="active" id="bottomMap" title="Location">
+     <svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20">
+      <path d="M12 21c3.7-4.1 6-7.1 6-11a6 6 0 1 0-12 0c0 3.9 2.3 6.9 6 11z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2">
+      </path>
+      <circle cx="12" cy="10" fill="currentColor" r="2">
+      </circle>
+     </svg>
+    </button>
+    <button aria-label="Info" id="bottomDelivery" title="Info">
+     <svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20">
+      <circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="2">
+      </circle>
+      <path d="M12 11v5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+      </path>
+      <circle cx="12" cy="8" fill="currentColor" r="1">
+      </circle>
+     </svg>
+    </button>
+   </nav>
+   <div aria-hidden="true" aria-labelledby="currentLocationModalTitle" aria-modal="true" class="current-location-modal" id="currentLocationModal" role="dialog">
+    <div class="current-location-modal-backdrop" data-current-location-close></div>
+    <div class="current-location-modal-card">
+     <div class="current-location-modal-content">
+      <div class="current-location-modal-header">
+       <h2 id="currentLocationModalTitle">Status and Location</h2>
+       <span class="current-location-picker-message" id="currentLocationPickerMessage">Set the current location and status.</span>
+      </div>
+      <div class="current-location-modal-details">
+       <div class="current-location-start-row">
+        <div class="current-location-start-location">
+         <span class="current-location-start-label">Current location</span>
+         <span id="currentLocationModalAddress">Selected map location</span>
+        </div>
+        <div class="current-location-start-status">
+         <select aria-label="Current status" id="currentLocationStatusSelect">
+          <option value="Pending">Pending</option><option value="Processing">Processing</option><option value="In Transit">In Transit</option><option value="Out for Delivery">Out for Delivery</option><option value="Picked Up">Picked Up</option><option value="On Hold">On Hold</option><option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option><option value="Failed">Failed</option><option value="Awaiting Pickup">Awaiting Pickup</option><option value="Dispatched">Dispatched</option><option value="Returned">Returned</option>
+         </select>
+        </div>
+        <button aria-label="Pick current location on map" class="current-location-reset-start" id="pickCurrentLocationStartButton" title="Pick current location" type="button">
+         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="9" fill="currentColor" r="2.4"></circle></svg>
+        </button>
+       </div>
+       <small id="currentLocationModalStatus" role="status"></small>
+      </div>
+     </div>
+     <div class="current-location-modal-actions">
+      <button aria-disabled="true" disabled id="openLiveRouteModalButton" title="Live Route is available only when shipment status is In Transit." type="button">Live Route</button>
+      <button id="cancelCurrentLocationButton" type="button">Cancel</button>
+      <button id="confirmCurrentLocationButton" type="button">Save</button>
+     </div>
+    </div>
+   </div>
+   <div aria-hidden="true" aria-labelledby="liveRouteModalTitle" aria-modal="true" class="current-location-modal live-route-modal" id="liveRouteModal" role="dialog">
+    <div class="current-location-modal-backdrop" data-live-route-close></div>
+    <div class="current-location-modal-card">
+     <div class="current-location-modal-content">
+      <div class="current-location-modal-header">
+       <h2 id="liveRouteModalTitle">Live Route</h2>
+       <span class="current-location-picker-message">Set the route endpoint and duration.</span>
+      </div>
+      <div class="current-location-modal-details">
+       <label class="current-location-move-toggle" for="currentLocationMoveToggle">
+        <span><strong>Enable live route</strong><small>Move the marker to the endpoint.</small></span>
+        <input id="currentLocationMoveToggle" type="checkbox" /><span aria-hidden="true" class="current-location-switch"></span>
+       </label>
+       <div class="current-location-start-row live-route-current-start">
+        <div class="current-location-start-location"><span class="current-location-start-label">Current location</span><span id="liveRouteCurrentLocationAddress">Current location</span></div>
+       </div>
+       <div class="current-location-live-controls is-visible" id="currentLocationLiveControls">
+        <div class="current-location-automation-fields" id="currentLocationAutomationFields">
+         <div class="current-location-end-row">
+          <div class="current-location-end-location"><span class="current-location-end-label">Ending location</span><span id="currentLocationEndpointLabel">Pick a location on the map</span></div>
+          <div class="current-location-start-status current-location-end-status">
+           <select aria-label="Status at endpoint" id="currentLocationEndStatusSelect"><option value="Delivered">Delivered</option><option value="Out for Delivery">Out for Delivery</option><option value="Picked Up">Picked Up</option><option value="On Hold">On Hold</option><option value="Processing">Processing</option><option value="Pending">Pending</option><option value="Cancelled">Cancelled</option><option value="Failed">Failed</option><option value="Awaiting Pickup">Awaiting Pickup</option><option value="Dispatched">Dispatched</option><option value="Returned">Returned</option></select>
+          </div>
+          <button aria-label="Pick endpoint on map" class="current-location-pick-endpoint current-location-reset-start" id="pickCurrentLocationEndpointButton" title="Pick endpoint on map" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="9" fill="currentColor" r="2.4"></circle></svg></button>
+         </div>
+         <div class="current-location-modal-field current-location-timer-field"><label for="currentLocationTimerMinutes">Route duration</label><div class="current-location-timer-row"><input id="currentLocationTimerMinutes" inputmode="numeric" min="1" placeholder="10" type="number"/><span>min</span></div></div>
+        </div>
+       </div>
+       <small id="liveRouteModalStatus" role="status"></small>
+      </div>
+     </div>
+     <div class="current-location-modal-actions">
+      <button id="backToStatusLocationButton" type="button">Back</button>
+      <button id="confirmLiveRouteButton" type="button">Save</button>
+     </div>
+    </div>
+   </div>
+   <div aria-live="polite" class="endpoint-picker-hint" id="endpointPickerHint" role="status">
+    <span>Drag the current location marker to set the endpoint.</span>
+    <button id="cancelEndpointPickerButton" type="button">Cancel</button>
+   </div>
+   <div aria-live="polite" aria-atomic="true" class="current-location-snackbar" id="currentLocationSnackbar" role="status">
+    <span id="currentLocationSnackbarMessage"></span>
+    <button aria-label="Cancel endpoint selection" id="currentLocationSnackbarAction" type="button" hidden></button>
+   </div>
+   <section class="delivery-panel is-loading" id="deliveryPanel">
+    <button aria-label="Resize delivery details sidebar" class="sidebar-resize-handle" id="sidebarResizeHandle" type="button"></button>
+    <div aria-hidden="true" class="sheet-handle">
+     <span>
+     </span>
+    </div>
+    <div class="delivery-header">
+     <h1 id="deliveryDetailsHeading">
+      ID:
+     </h1>
+     <span class="status-pill">
+      <i>
+      </i>
+      <span id="deliveryStatus">
+      </span>
+     </span>
+    </div>
+    <div class="route-summary">
+     <div class="route-line">
+      <span class="route-dot current">
+       <span class="current-location-marker" id="sidebarCurrentLocationMarker">
+        <span class="current-location-pulse"></span>
+        <span class="current-location-pin"></span>
+       </span>
+      </span>
+      <span class="route-dot origin">
+       <span class="route-marker"><span style="background:#111;border-color:#f28c28"></span></span>
+      </span>
+      <span class="route-dot end">
+       <span class="route-marker"><span style="background:#d9f43d;border-color:#111"></span></span>
+      </span>
+     </div>
+     <div>
+      <div class="location current-location">
+       <small>
+        CURRENT LOCATION
+       </small>
+       <strong id="currentLocationCity">
+       </strong>
+       <span>
+        Shipment location
+       </span>
+      </div>
+      <div class="location">
+       <small>
+        FROM
+       </small>
+       <strong id="originCity">
+       </strong>
+       <span>
+        Pickup location
+       </span>
+      </div>
+      <div class="location">
+       <small>
+        TO
+       </small>
+       <strong id="destinationCity">
+       </strong>
+       <span>
+        Delivery destination
+       </span>
+      </div>
+     </div>
+    </div>
+     <div class="contact-item receiver-details">
+      <label>
+       RECEIVER DETAILS
+      </label>
+      <strong id="receiverName">
+      </strong>
+      <span class="contact-address" id="receiverAddress">
+      </span>
+     </div>
+    <div class="contact-grid">
+     <div class="contact-item">
+      <label>
+       SENDER DETAILS
+      </label>
+      <div class="contact-subitem">
+       <strong id="senderName">
+       </strong>
+      </div>
+      <div class="contact-subitem">
+       <span class="contact-address" id="senderAddress">
+       </span>
+      </div>
+     </div>
+    </div>
+    <div class="meta-grid">
+     <div class="meta shipment-type">
+      <label>
+       SHIPMENT TYPE
+      </label>
+      <strong id="shipmentType">
+      </strong>
+     </div>
+     <div class="meta delivery-type">
+      <label>
+       DELIVERY TYPE
+      </label>
+      <strong id="deliveryType">
+      </strong>
+     </div>
+     <div class="meta">
+      <label>
+       DEPARTURE
+      </label>
+      <strong id="departureSchedule">
+      </strong>
+     </div>
+     <div class="meta">
+      <label>
+       DELIVERY
+      </label>
+      <strong id="deliverySchedule">
+      </strong>
+     </div>
+    </div>
+
+    <div class="delivery-note" id="deliveryNoteSection">
+     <label>
+      NOTES
+     </label>
+     <p id="deliveryNote">
+     </p>
+    </div>
+    <div class="image-viewer" id="imageViewer">
+     <button aria-label="Previous image" class="image-arrow" id="imagePrev">
+      ‹
+     </button>
+     <div class="image-frame loading">
+      <img alt="Delivery image" aria-busy="true" id="sheetImage" loading="lazy" decoding="async">
+     </div>
+     <button aria-label="Next image" class="image-arrow" id="imageNext">
+      ›
+     </button>
+    </div>
+    <div class="image-dots" id="imageDots">
+    </div>
+   </section>
+  </div>
+<script defer src="../assets/js/firebase-data.js?v=20261126-tracking-admin-notification-v1"></script>
+  <script defer data-site-chrome src="../assets/js/site-chrome.js?v=20261126-cta-language-control-v1"></script>
+  <script defer src="../assets/js/site-config.js?v=20261118-stable-dynamic-images-v3"></script>
+  <script defer src="../assets/js/preferences.js?v=20261119-matched-brand-sizing-v5">
+  </script>
+  <script defer src="../assets/js/data.js?v=20261119-header-cta-state-v1">
+  </script>
+  <script defer src="../assets/js/sheet.js?v=20261119-header-cta-state-v1">
+  </script>
+  <script defer src="../assets/js/main.js?v=20261126-tracking-admin-notification-v1">
+  </script>
+
+<script defer src="../assets/js/header-menu.js?v=20261126-header-language-group-v1">
+  </script>
+ <script defer src="../assets/js/ui-restrictions.js?v=20261119-header-cta-state-v1"></script>
+  <script defer src="../assets/js/translator-languages.js?v=20261126-languages-icon-v1"></script>
+  <script defer src="../assets/js/page-loader-brand-clean.js?v=20261125-brand-clean-v1"></script>
+</body>
+</html>
