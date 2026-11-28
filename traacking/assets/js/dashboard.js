@@ -13,6 +13,27 @@
   const dashboardPanel = document.getElementById("dashboardPanel");
   const testimonialsPanel = document.getElementById("testimonialsPanel");
   const archivesPanel = document.getElementById("archivesPanel");
+  const appearancePanel = document.getElementById("appearancePanel");
+  const appearanceSettingsMessage = document.getElementById("appearanceSettingsMessage");
+  const appearanceSaveButton = document.getElementById("appearanceSaveButton");
+  const appearanceModeInputs = document.querySelectorAll('input[name="appearanceMode"]');
+  const appearanceResetColorsButton = document.getElementById("appearanceResetColorsButton");
+  const DEFAULT_APPEARANCE_COLORS = Object.freeze({ lemon: "#D9F43D", olive: "#3F4800", black: "#111111", forest: "#101511" });
+  const APPEARANCE_COLOR_FIELDS = Object.freeze([
+    { key: "lemon", picker: "appearanceColorLemon", trigger: "appearanceColorLemonTrigger", hex: "appearanceColorLemonHex", swatch: "appearanceColorLemonSwatch" },
+    { key: "olive", picker: "appearanceColorOlive", trigger: "appearanceColorOliveTrigger", hex: "appearanceColorOliveHex", swatch: "appearanceColorOliveSwatch" },
+    { key: "black", picker: "appearanceColorBlack", trigger: "appearanceColorBlackTrigger", hex: "appearanceColorBlackHex", swatch: "appearanceColorBlackSwatch" },
+    { key: "forest", picker: "appearanceColorForest", trigger: "appearanceColorForestTrigger", hex: "appearanceColorForestHex", swatch: "appearanceColorForestSwatch" }
+  ]);
+  const appearanceColorControls = APPEARANCE_COLOR_FIELDS.map((field) => ({
+    ...field,
+    pickerElement: document.getElementById(field.picker),
+    triggerElement: document.getElementById(field.trigger),
+    hexElement: document.getElementById(field.hex),
+    swatchElement: document.getElementById(field.swatch)
+  }));
+  let appearanceSettingsLoaded = false;
+  let appearanceSettingsPromise = null;
   const dashboardCardList = document.getElementById("dashboardCardList");
   const testimonialsCardList = document.getElementById("testimonialsCardList");
   const archivesCardList = document.getElementById("archivesCardList");
@@ -30,6 +51,10 @@
   const dashboardSaveMessage = document.getElementById("dashboardSaveMessage");
   const dashboardSendingSnackbar = document.getElementById("dashboardSendingSnackbar");
   const dashboardSendingMessage = document.getElementById("dashboardSendingMessage");
+  const dashboardEmailUndoSnackbar = document.getElementById("dashboardEmailUndoSnackbar");
+  const dashboardEmailUndoMessage = document.getElementById("dashboardEmailUndoMessage");
+  const dashboardEmailUndoCountdown = document.getElementById("dashboardEmailUndoCountdown");
+  const dashboardEmailUndoButton = document.getElementById("dashboardEmailUndoButton");
   const dashboardUndoSnackbar = document.getElementById("dashboardUndoSnackbar");
   const dashboardUndoMessage = document.getElementById("dashboardUndoMessage");
   const dashboardUndoCountdown = document.getElementById("dashboardUndoCountdown");
@@ -172,9 +197,11 @@
   const smtpFromEmailCustomField = document.getElementById("smtpFromEmailCustomField");
   const smtpSettingsMessage = document.getElementById("smtpSettingsMessage");
   const smtpSaveButton = document.getElementById("smtpSaveButton");
+  const smtpTestButton = document.getElementById("smtpTestButton");
   let smtpSettingsLoaded = false;
   let smtpSettingsLoading = false;
   let smtpPasswordConfigured = false;
+  let smtpTesting = false;
   let lastFocusedElement = null;
 
   // SMTP credentials are service credentials, not dashboard login credentials.
@@ -334,7 +361,12 @@
   let lastShipmentSelectionActionModalFocus = null;
   let shipmentSelectionActionRecord = null;
   let dashboardSaveSnackbarTimer = null;
+  let dashboardSaveSnackbarSequence = 0;
   let dashboardNoticeSnackbarTimer = null;
+  let dashboardEmailUndoTimer = null;
+  let dashboardEmailUndoDismissTimer = null;
+  let dashboardEmailUndoCountdownFrame = null;
+  let pendingDashboardEmailSend = null;
   let dashboardUndoTimer = null;
   let dashboardUndoCountdownFrame = null;
   let pendingDashboardUndo = null;
@@ -511,7 +543,7 @@
   const hasCreatedTabChanges = () => Boolean(createdTabView) && getCreatedTabState() !== createdTabInitialState;
   const updateDashboardSnackbarLayout = () => {
     const selectionIsVisible = dashboardSelectionSnackbar?.classList.contains("is-visible");
-    const normalSnackbars = [dashboardSaveSnackbar, dashboardSendingSnackbar, dashboardUndoSnackbar, dashboardNoticeSnackbar]
+    const normalSnackbars = [dashboardSaveSnackbar, dashboardSendingSnackbar, dashboardEmailUndoSnackbar, dashboardUndoSnackbar, dashboardNoticeSnackbar]
       .filter((snackbar) => snackbar?.classList.contains("is-visible"))
       .sort((first, second) => Number(first.dataset.snackbarOrder) - Number(second.dataset.snackbarOrder));
     let offset = selectionIsVisible ? (dashboardSelectionSnackbar.getBoundingClientRect().height + 12) : 0;
@@ -519,13 +551,14 @@
       snackbar.style.setProperty("--dashboard-snackbar-offset", `${offset}px`);
       offset += snackbar.getBoundingClientRect().height + 12;
     });
-    [dashboardSaveSnackbar, dashboardSendingSnackbar, dashboardUndoSnackbar, dashboardNoticeSnackbar]
+    [dashboardSaveSnackbar, dashboardSendingSnackbar, dashboardEmailUndoSnackbar, dashboardUndoSnackbar, dashboardNoticeSnackbar]
       .filter((snackbar) => !normalSnackbars.includes(snackbar))
       .forEach((snackbar) => snackbar?.style.setProperty("--dashboard-snackbar-offset", "0px"));
     scheduleDashboardCreateFabClearance();
   };
-  const showDashboardSaveSnackbar = (message) => {
+  const showDashboardSaveSnackbar = (message, successMessage = "") => {
     if (dashboardSaveSnackbarTimer) window.clearTimeout(dashboardSaveSnackbarTimer);
+    const sequence = ++dashboardSaveSnackbarSequence;
     if (dashboardSaveMessage) dashboardSaveMessage.textContent = message;
     if (!dashboardSaveSnackbar?.classList.contains("is-visible")) {
       dashboardSaveSnackbar.dataset.snackbarOrder = String(++dashboardSnackbarEntryOrder);
@@ -533,8 +566,32 @@
     dashboardSaveSnackbar?.classList.remove("is-success");
     dashboardSaveSnackbar?.classList.add("is-visible");
     window.requestAnimationFrame(updateDashboardSnackbarLayout);
+
+    // Acknowledge the save after one second without waiting for the server
+    // request to finish. The request continues independently, and its catch
+    // handler can still replace this confirmation with an error at any time.
+    if (successMessage) {
+      dashboardSaveSnackbarTimer = window.setTimeout(() => {
+        if (sequence !== dashboardSaveSnackbarSequence) return;
+        dashboardSaveSnackbarTimer = null;
+        if (!dashboardSaveSnackbar?.classList.contains("is-visible")) return;
+        if (dashboardSaveMessage) dashboardSaveMessage.textContent = successMessage;
+        dashboardSaveSnackbar?.classList.add("is-success");
+        window.requestAnimationFrame(updateDashboardSnackbarLayout);
+        dashboardSaveSnackbarTimer = window.setTimeout(() => {
+          if (sequence !== dashboardSaveSnackbarSequence) return;
+          dashboardSaveSnackbarTimer = null;
+          hideDashboardSaveSnackbar(sequence);
+        }, 1800);
+      }, 1000);
+    }
+    return { hide: () => hideDashboardSaveSnackbar(sequence) };
   };
-  const hideDashboardSaveSnackbar = () => {
+  const hideDashboardSaveSnackbar = (sequence = null) => {
+    if (sequence !== null && sequence !== dashboardSaveSnackbarSequence) return;
+    if (dashboardSaveSnackbarTimer) window.clearTimeout(dashboardSaveSnackbarTimer);
+    dashboardSaveSnackbarTimer = null;
+    dashboardSaveSnackbarSequence += 1;
     dashboardSaveSnackbar?.classList.remove("is-visible", "is-success");
     window.requestAnimationFrame(updateDashboardSnackbarLayout);
   };
@@ -563,6 +620,70 @@
       window.requestAnimationFrame(updateDashboardSnackbarLayout);
     }, timeout);
   };
+  const hideDashboardEmailUndo = () => {
+    if (dashboardEmailUndoTimer) window.clearTimeout(dashboardEmailUndoTimer);
+    if (dashboardEmailUndoDismissTimer) window.clearTimeout(dashboardEmailUndoDismissTimer);
+    if (dashboardEmailUndoCountdownFrame) window.cancelAnimationFrame(dashboardEmailUndoCountdownFrame);
+    dashboardEmailUndoTimer = null;
+    dashboardEmailUndoDismissTimer = null;
+    dashboardEmailUndoCountdownFrame = null;
+    dashboardEmailUndoSnackbar?.classList.remove("is-visible", "is-complete");
+    if (dashboardEmailUndoCountdown) dashboardEmailUndoCountdown.hidden = false;
+    if (dashboardEmailUndoButton) dashboardEmailUndoButton.hidden = false;
+    window.requestAnimationFrame(updateDashboardSnackbarLayout);
+  };
+  const showDashboardEmailUndo = (sendingMessage, sentMessage, onSend, onUndo) => {
+    hideDashboardEmailUndo();
+    const operation = { onSend, onUndo };
+    pendingDashboardEmailSend = operation;
+    const duration = 5000;
+    const startedAt = Date.now();
+    if (dashboardEmailUndoMessage) dashboardEmailUndoMessage.textContent = sendingMessage;
+    if (dashboardEmailUndoCountdown) dashboardEmailUndoCountdown.hidden = false;
+    if (dashboardEmailUndoButton) dashboardEmailUndoButton.hidden = false;
+    dashboardEmailUndoSnackbar?.classList.remove("is-complete");
+    if (!dashboardEmailUndoSnackbar?.classList.contains("is-visible")) {
+      dashboardEmailUndoSnackbar.dataset.snackbarOrder = String(++dashboardSnackbarEntryOrder);
+    }
+    dashboardEmailUndoSnackbar?.classList.add("is-visible");
+    const updateCountdown = () => {
+      const remainingMilliseconds = Math.max(0, duration - (Date.now() - startedAt));
+      if (dashboardEmailUndoCountdown) dashboardEmailUndoCountdown.textContent = String(Math.ceil(remainingMilliseconds / 1000));
+      dashboardEmailUndoCountdown?.style.setProperty(
+        "--dashboard-undo-progress",
+        `${(remainingMilliseconds / duration) * 360}deg`
+      );
+      if (remainingMilliseconds > 0) {
+        dashboardEmailUndoCountdownFrame = window.requestAnimationFrame(updateCountdown);
+      }
+    };
+    updateCountdown();
+    dashboardEmailUndoTimer = window.setTimeout(() => {
+      if (pendingDashboardEmailSend !== operation) return;
+      pendingDashboardEmailSend = null;
+      dashboardEmailUndoTimer = null;
+      if (dashboardEmailUndoCountdownFrame) window.cancelAnimationFrame(dashboardEmailUndoCountdownFrame);
+      dashboardEmailUndoCountdownFrame = null;
+      if (dashboardEmailUndoMessage) dashboardEmailUndoMessage.textContent = sentMessage;
+      if (dashboardEmailUndoCountdown) dashboardEmailUndoCountdown.hidden = true;
+      if (dashboardEmailUndoButton) dashboardEmailUndoButton.hidden = true;
+      dashboardEmailUndoSnackbar?.classList.add("is-complete");
+      window.requestAnimationFrame(updateDashboardSnackbarLayout);
+      dashboardEmailUndoDismissTimer = window.setTimeout(hideDashboardEmailUndo, 1600);
+      // Start delivery in the background after the Undo window closes.
+      void operation.onSend();
+    }, duration);
+    window.requestAnimationFrame(updateDashboardSnackbarLayout);
+  };
+  dashboardEmailUndoButton?.addEventListener("click", () => {
+    const operation = pendingDashboardEmailSend;
+    if (!operation) return;
+    pendingDashboardEmailSend = null;
+    hideDashboardEmailUndo();
+    operation.onUndo?.();
+    showDashboardNotice("Email cancelled", 2200);
+  });
+
   const hideDashboardUndo = () => {
     if (dashboardUndoTimer) window.clearTimeout(dashboardUndoTimer);
     if (dashboardUndoCountdownFrame) window.cancelAnimationFrame(dashboardUndoCountdownFrame);
@@ -644,7 +765,7 @@
     if (!operation) return;
     hideDashboardUndo();
     dashboardUndoButton.disabled = true;
-    showDashboardSaveSnackbar("Restoring record…");
+    const saveFeedback = showDashboardSaveSnackbar("Restoring record…", "Restored");
     try {
       // The user may press Undo while the archive/delete write is still
       // finishing. Complete that write first, then reliably restore it.
@@ -663,10 +784,8 @@
       }
       updateLocalDataAfterUndo(operation);
       registerUndoLocalDataActionOverrides(operation);
-      hideDashboardSaveSnackbar();
-
     } catch (error) {
-      hideDashboardSaveSnackbar();
+      saveFeedback.hide();
       showDashboardNotice(error?.message || "Could not restore item.", 3200);
     } finally {
       dashboardUndoButton.disabled = false;
@@ -1956,21 +2075,31 @@
     updateDateTimeMaskPreview(field);
     field.dispatchEvent(new Event("change", { bubbles: true }));
   };
-  document.querySelectorAll("[data-datetime-picker]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const field = document.getElementById(button.dataset.field);
-      if (!field) return;
-      const kind = button.dataset.datetimePicker;
-      const picker = document.querySelector(`[data-native-${kind}="${field.id}"]`);
-      if (!picker) return;
-      const match = field.value.match(/^(\d{2})-(\d{2})-(\d{2}) (\d{1,2}):(\d{2})(?:\s+(AM|PM))?$/i);
-      const dateValue = match ? `20${match[1]}-${match[2]}-${match[3]}` : localDateString();
-      const meridiem = String(match?.[6] || field.dataset.meridiem || "PM").toUpperCase();
-      const hour = match ? Number(match[4]) % 12 + (meridiem === "PM" ? 12 : 0) : 12;
-      picker.value = kind === "date" ? dateValue : `${String(hour).padStart(2, "0")}:${match?.[5] || "00"}`;
-      if (typeof picker.showPicker === "function") picker.showPicker();
-      else picker.click();
-    });
+  // Keep native date/time controls directly touchable. iOS Safari does not
+  // implement showPicker() for date/time inputs, so the transparent native
+  // input is layered over the visible Date/Time chip and receives the user's
+  // actual tap. Seed its value before the native control takes focus.
+  const prepareShipmentNativePicker = (picker) => {
+    if (!picker || picker.disabled) return;
+    const fieldId = picker.dataset.nativeDate || picker.dataset.nativeTime;
+    const field = fieldId ? document.getElementById(fieldId) : null;
+    if (!field) return;
+    const match = field.value.match(/^(\d{2})-(\d{2})-(\d{2}) (\d{1,2}):(\d{2})(?:\s+(AM|PM))?$/i);
+    if (picker.hasAttribute("data-native-date")) {
+      picker.value = match ? `20${match[1]}-${match[2]}-${match[3]}` : localDateString();
+      return;
+    }
+    const meridiem = String(match?.[6] || field.dataset.meridiem || "PM").toUpperCase();
+    const hour = match ? Number(match[4]) % 12 + (meridiem === "PM" ? 12 : 0) : 12;
+    picker.value = `${String(hour).padStart(2, "0")}:${match?.[5] || "00"}`;
+  };
+  document.querySelectorAll(".native-datetime-picker").forEach((picker) => {
+    const prepare = () => prepareShipmentNativePicker(picker);
+    // pointerdown runs before the native focus/picker sequence on current iOS.
+    picker.addEventListener("pointerdown", prepare, { passive: true });
+    // Also prepare keyboard focus and older iOS versions without Pointer Events.
+    picker.addEventListener("focus", prepare);
+    if (!("PointerEvent" in window)) picker.addEventListener("touchstart", prepare, { passive: true });
   });
   document.querySelectorAll("[data-native-date]").forEach((picker) => {
     picker.addEventListener("change", () => {
@@ -2107,7 +2236,10 @@
       try {
         // Wait for the restored dashboard session before requesting protected settings.
         await dashboardAuthReady;
-        if (!dashboardAuthenticated) return;
+        if (!dashboardAuthenticated) {
+          setAppearanceModeSelection("dark");
+          return;
+        }
         await dashboardSetupReady;
 
         // Load site preferences and private shipment settings independently.
@@ -2143,6 +2275,221 @@
     return pending;
   };
 
+  const readAppearanceMode = () => {
+    const selected = document.querySelector('input[name="appearanceMode"]:checked')?.value;
+    return selected === "light" ? "light" : "dark";
+  };
+
+  const setAppearanceModeSelection = (mode) => {
+    const normalized = mode === "light" ? "light" : "dark";
+    appearanceModeInputs.forEach((input) => { input.checked = input.value === normalized; });
+  };
+
+  const normalizeAppearanceColors = (colors = {}) => Object.fromEntries(
+    Object.entries(DEFAULT_APPEARANCE_COLORS).map(([key, fallback]) => {
+      const value = String(colors?.[key] || "").trim();
+      return [key, /^#[0-9a-fA-F]{6}$/.test(value) ? value.toUpperCase() : fallback];
+    })
+  );
+
+  const syncAppearanceModePreviews = () => {
+    const colors = Object.fromEntries(appearanceColorControls.map((control) => {
+      const value = String(control.hexElement?.value || "").trim().toUpperCase();
+      return [control.key, /^#[0-9A-F]{6}$/.test(value) ? value : DEFAULT_APPEARANCE_COLORS[control.key]];
+    }));
+    const darkPreview = document.querySelector(".appearance-mode-preview-dark");
+    const lightPreview = document.querySelector(".appearance-mode-preview-light");
+    darkPreview?.style.setProperty("--appearance-preview-forest", colors.forest);
+    darkPreview?.style.setProperty("--appearance-preview-lemon", colors.lemon);
+    lightPreview?.style.setProperty("--appearance-preview-olive", colors.olive);
+    lightPreview?.style.setProperty("--appearance-preview-black", colors.black);
+  };
+
+  const updateAppearanceColorControl = (control, value) => {
+    const normalized = String(value || "").trim().toUpperCase();
+    if (!/^#[0-9A-F]{6}$/.test(normalized)) return false;
+    if (control.pickerElement) control.pickerElement.value = normalized;
+    if (control.hexElement) {
+      control.hexElement.value = normalized;
+      control.hexElement.setCustomValidity("");
+      control.hexElement.removeAttribute("aria-invalid");
+    }
+    if (control.swatchElement) control.swatchElement.style.setProperty("--swatch-color", normalized);
+    syncAppearanceModePreviews();
+    return true;
+  };
+
+  const setAppearanceColorSelection = (colors = {}) => {
+    const normalized = normalizeAppearanceColors(colors);
+    appearanceColorControls.forEach((control) => updateAppearanceColorControl(control, normalized[control.key]));
+  };
+
+  const readAppearanceColors = () => {
+    const colors = {};
+    for (const control of appearanceColorControls) {
+      const value = String(control.hexElement?.value || "").trim().toUpperCase();
+      if (!/^#[0-9A-F]{6}$/.test(value)) {
+        control.hexElement?.setCustomValidity("Enter a HEX color in the format #RRGGBB.");
+        control.hexElement?.setAttribute("aria-invalid", "true");
+        control.hexElement?.reportValidity?.();
+        control.hexElement?.focus();
+        throw new Error(`Enter a valid HEX value for ${control.key}.`);
+      }
+      colors[control.key] = value;
+    }
+    return colors;
+  };
+
+  appearanceColorControls.forEach((control) => {
+    control.triggerElement?.addEventListener("click", () => {
+      const picker = control.pickerElement;
+      if (!picker || picker.disabled) return;
+      try {
+        if (typeof picker.showPicker === "function") picker.showPicker();
+        else picker.click();
+      } catch (error) {
+        // Some mobile browsers do not expose showPicker for clipped inputs.
+        picker.click();
+      }
+    });
+    control.pickerElement?.addEventListener("input", () => updateAppearanceColorControl(control, control.pickerElement.value));
+    control.hexElement?.addEventListener("input", () => {
+      const value = String(control.hexElement.value || "").trim().toUpperCase();
+      const valid = /^#[0-9A-F]{6}$/.test(value);
+      control.hexElement.setCustomValidity(valid || !value ? "" : "Enter a HEX color in the format #RRGGBB.");
+      if (valid) {
+        if (control.pickerElement) control.pickerElement.value = value;
+        if (control.swatchElement) control.swatchElement.style.setProperty("--swatch-color", value);
+        control.hexElement.removeAttribute("aria-invalid");
+        syncAppearanceModePreviews();
+      } else {
+        control.hexElement.setAttribute("aria-invalid", "true");
+      }
+    });
+  });
+
+  appearanceResetColorsButton?.addEventListener("click", () => {
+    setAppearanceColorSelection(DEFAULT_APPEARANCE_COLORS);
+    if (appearanceSettingsMessage) appearanceSettingsMessage.textContent = "";
+  });
+
+  const loadAppearanceSettings = () => {
+    if (appearanceSettingsLoaded) return Promise.resolve();
+    if (appearanceSettingsPromise) return appearanceSettingsPromise;
+    if (appearancePanel) {
+      appearancePanel.classList.add("is-loading");
+      appearancePanel.setAttribute("aria-busy", "true");
+    }
+    // Do not expose a selected theme until the saved preference has loaded.
+    // The cards remain neutral skeletons while the request is in progress.
+    appearanceModeInputs.forEach((input) => { input.checked = false; });
+    // Keep the dashboard workspace title in its loading state while the
+    // Appearance preferences and fields are being retrieved.
+    dashboardTitle?.classList.add("is-loading");
+    if (appearanceSettingsMessage) appearanceSettingsMessage.textContent = "";
+    const pending = (async () => {
+      try {
+        await dashboardAuthReady;
+        if (!dashboardAuthenticated) return;
+        await dashboardSetupReady;
+        const preferences = await window.DeliveryApp.data.loadPreferences();
+        mergeFreshPreferences(preferences || {});
+        setAppearanceModeSelection(preferences?.appearanceMode || "dark");
+        setAppearanceColorSelection(preferences?.appearanceColors || DEFAULT_APPEARANCE_COLORS);
+        appearanceSettingsLoaded = true;
+        if (appearanceSettingsMessage) appearanceSettingsMessage.textContent = "";
+      } catch (error) {
+        console.error("Appearance settings could not be loaded:", error);
+        // Dark is the safe default when saved preferences cannot be read.
+        setAppearanceModeSelection("dark");
+        if (appearanceSettingsMessage) appearanceSettingsMessage.textContent = "Could not load settings.";
+      } finally {
+        appearancePanel?.classList.remove("is-loading");
+        appearancePanel?.removeAttribute("aria-busy");
+        dashboardTitle?.classList.remove("is-loading");
+        appearanceSettingsPromise = null;
+      }
+    })();
+    appearanceSettingsPromise = pending;
+    return pending;
+  };
+
+  const notifyPublicAppearanceChanged = (mode, colors) => {
+    const detail = { mode: mode === "light" ? "light" : "dark", colors: normalizeAppearanceColors(colors) };
+    try {
+      if (typeof BroadcastChannel === "function") {
+        const channel = new BroadcastChannel("deliveryapp-public-appearance");
+        channel.postMessage(detail);
+        window.setTimeout(() => channel.close(), 500);
+      }
+    } catch (_) {}
+    try {
+      window.localStorage.setItem("deliveryapp-public-appearance-mode", JSON.stringify({ ...detail, updatedAt: Date.now() }));
+    } catch (_) {}
+  };
+
+  const saveAppearanceSettings = async () => {
+    if (!appearanceSaveButton) return;
+    let colors;
+    try {
+      colors = readAppearanceColors();
+    } catch (error) {
+      if (appearanceSettingsMessage) appearanceSettingsMessage.textContent = error.message;
+      return;
+    }
+    const mode = readAppearanceMode();
+    const originalLabel = appearanceSaveButton.textContent;
+    appearanceSaveButton.disabled = true;
+    appearanceModeInputs.forEach((input) => { input.disabled = true; });
+    appearanceColorControls.forEach((control) => {
+      if (control.pickerElement) control.pickerElement.disabled = true;
+      if (control.triggerElement) control.triggerElement.disabled = true;
+      if (control.hexElement) control.hexElement.disabled = true;
+    });
+    if (appearanceResetColorsButton) appearanceResetColorsButton.disabled = true;
+    appearanceSaveButton.classList.add("is-loading");
+    appearanceSaveButton.setAttribute("aria-busy", "true");
+    appearanceSaveButton.textContent = "Saving…";
+    if (appearanceSettingsMessage) appearanceSettingsMessage.textContent = "";
+    try {
+      const saved = await window.DeliveryApp.data.savePreferences({ appearanceMode: mode, appearanceColors: colors });
+      mergeFreshPreferences(saved || { appearanceMode: mode, appearanceColors: colors });
+      notifyPublicAppearanceChanged(mode, colors);
+      if (appearanceSettingsMessage) appearanceSettingsMessage.textContent = "Saved.";
+      appearanceSaveButton.textContent = "Saved";
+      window.setTimeout(() => {
+        appearanceSaveButton.textContent = originalLabel;
+        appearanceSaveButton.disabled = false;
+        appearanceModeInputs.forEach((input) => { input.disabled = false; });
+        appearanceColorControls.forEach((control) => {
+          if (control.pickerElement) control.pickerElement.disabled = false;
+          if (control.triggerElement) control.triggerElement.disabled = false;
+          if (control.hexElement) control.hexElement.disabled = false;
+        });
+        if (appearanceResetColorsButton) appearanceResetColorsButton.disabled = false;
+        appearanceSaveButton.classList.remove("is-loading");
+        appearanceSaveButton.removeAttribute("aria-busy");
+      }, 1100);
+    } catch (error) {
+      console.error("Appearance settings could not be saved:", error);
+      appearanceSaveButton.textContent = "Try again";
+      appearanceSaveButton.disabled = false;
+      appearanceModeInputs.forEach((input) => { input.disabled = false; });
+      appearanceColorControls.forEach((control) => {
+        if (control.pickerElement) control.pickerElement.disabled = false;
+        if (control.triggerElement) control.triggerElement.disabled = false;
+        if (control.hexElement) control.hexElement.disabled = false;
+      });
+      if (appearanceResetColorsButton) appearanceResetColorsButton.disabled = false;
+      appearanceSaveButton.classList.remove("is-loading");
+      appearanceSaveButton.removeAttribute("aria-busy");
+      if (appearanceSettingsMessage) appearanceSettingsMessage.textContent = "Could not save. Try again.";
+      showDashboardNotice(error?.message || "Could not save appearance. Try again.", 3600);
+    }
+  };
+
+  appearanceSaveButton?.addEventListener("click", () => void saveAppearanceSettings());
+
   const updateSmtpDefaultEmailOptions = () => {
     const defaultEmail = String(savedPreferences.contactEmail ?? contactEmailField?.value ?? "").trim();
     const label = defaultEmail ? `Default email (${defaultEmail})` : "Default email (not set)";
@@ -2170,9 +2517,10 @@
     if (!smtpSettingsForm) return;
     smtpSettingsForm.classList.toggle("is-loading", loading);
     smtpSettingsForm.setAttribute("aria-busy", String(loading));
-    if (smtpSaveButton) smtpSaveButton.disabled = loading;
+    if (smtpSaveButton) smtpSaveButton.disabled = loading || smtpTesting;
+    if (smtpTestButton) smtpTestButton.disabled = loading || smtpTesting || !smtpPasswordConfigured;
     smtpSettingsForm.querySelectorAll("input, select, button").forEach((field) => {
-      if (field === smtpSaveButton) return;
+      if (field === smtpSaveButton || field === smtpTestButton) return;
       field.disabled = loading;
     });
   };
@@ -2269,6 +2617,43 @@
       setSmtpFormLoading(false);
     }
   };
+
+  const testSmtpSettings = async () => {
+    if (!smtpTestButton || smtpTesting) return;
+    if (!smtpSettingsLoaded || !smtpPasswordConfigured) {
+      if (smtpSettingsMessage) smtpSettingsMessage.textContent = "Save your SMTP details before testing.";
+      return;
+    }
+
+    const originalLabel = "Send test email";
+    smtpTesting = true;
+    smtpTestButton.disabled = true;
+    smtpTestButton.classList.add("is-loading");
+    smtpTestButton.setAttribute("aria-busy", "true");
+    smtpTestButton.textContent = "Sending test...";
+    if (smtpSaveButton) smtpSaveButton.disabled = true;
+    smtpSettingsMessage?.classList.remove("is-success");
+    if (smtpSettingsMessage) smtpSettingsMessage.textContent = "Sending a test email using the saved SMTP details...";
+
+    try {
+      const result = await window.DeliveryApp.data.sendSmtpTestEmail();
+      smtpSettingsMessage?.classList.add("is-success");
+      const recipient = String(result?.recipient || "your site contact email");
+      if (smtpSettingsMessage) smtpSettingsMessage.textContent = `SMTP accepted the test email for ${recipient}. Check that inbox.`;
+    } catch (error) {
+      smtpSettingsMessage?.classList.remove("is-success");
+      if (smtpSettingsMessage) smtpSettingsMessage.textContent = error?.message || "Could not send the test email. Check your SMTP settings.";
+    } finally {
+      smtpTesting = false;
+      smtpTestButton.textContent = originalLabel;
+      smtpTestButton.classList.remove("is-loading");
+      smtpTestButton.removeAttribute("aria-busy");
+      if (smtpSaveButton) smtpSaveButton.disabled = false;
+      setSmtpFormLoading(false);
+    }
+  };
+
+  smtpTestButton?.addEventListener("click", () => void testSmtpSettings());
 
   const TRANSLATOR_LANGUAGES = [
     ["en", "English"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"],
@@ -2385,6 +2770,7 @@
     languageSettingsSaveButton.classList.add("is-loading");
     languageSettingsSaveButton.setAttribute("aria-busy", "true");
     languageSettingsSaveButton.textContent = "Saving...";
+    const saveFeedback = showDashboardSaveSnackbar("Saving…", "Saved");
     try {
       const saved = await window.DeliveryApp.data.saveTranslatorPreferences({
         enabled: Boolean(translatorEnabledField?.checked),
@@ -2392,9 +2778,9 @@
         defaultLanguage
       });
       applyLanguageSettings(saved || { enabled: Boolean(translatorEnabledField?.checked), languages, defaultLanguage });
-      showDashboardNotice("Translator settings saved.", 2600);
       languageSettingsSaveButton.textContent = "Saved";
     } catch (error) {
+      saveFeedback.hide();
       console.error("Translator settings could not be saved:", error);
       languageSettingsSaveButton.textContent = "Try again";
       showDashboardNotice("Could not save translator settings. Try again.", 3600);
@@ -3571,47 +3957,53 @@
     return send(shipment.id, statusUpdate ? "status" : "message");
   };
 
-  const runShipmentEmailAction = async (button, { statusUpdate = false } = {}) => {
+  const runShipmentEmailAction = (button, { statusUpdate = false } = {}) => {
     const shipment = shipmentSelectionActionRecord;
     if (!shipment?.id || !button || button.disabled) return;
     const buttons = [shipmentSelectionMessageButton, shipmentSelectionStatusButton].filter(Boolean);
 
-    // Close the shipment action modal immediately when an action is chosen.
-    // Keep the selected shipment in this local variable so the async send can
-    // continue after the modal clears its stored record.
+    // Show immediate feedback and provide a five-second Undo window. The actual
+    // request starts only after the window closes, so Undo reliably cancels it.
     closeShipmentSelectionActionModal();
     buttons.forEach((item) => { item.disabled = true; });
-    button.textContent = statusUpdate ? "Sending Update" : "Sending Message";
-    showDashboardSendingSnackbar(statusUpdate ? "Sending status update…" : "Sending message…");
-    try {
-      const result = await sendShipmentEmail(shipment, { statusUpdate });
-      hideDashboardSendingSnackbar();
-      if (!statusUpdate && result?.success === true && !result?.queued) {
-        const messageSentAt = String(result.messageSentAt || new Date().toISOString());
-        shipment.messageSent = true;
-        shipment.messageSentAt = messageSentAt;
-        if (editingRecord?.type === "Shipment" && String(editingRecord.id) === String(shipment.id)) {
-          editingRecord = { ...editingRecord, messageSent: true, messageSentAt };
-        }
-        // Keep the current Dashboard page state in sync so the label is correct
-        // when the same shipment editor or action modal is opened again.
-        const page = dataTabPages.get("Dashboard");
-        if (page?.records) {
-          page.records = page.records.map((record) => String(record.id) === String(shipment.id)
-            ? { ...record, messageSent: true, messageSentAt }
-            : record);
-          dataTabPages.set("Dashboard", page);
-        }
-      }
-      if (result?.queued) showDashboardNotice("Email will send when connected.", 4200);
-      else showDashboardNotice("Email sent", 3200);
-    } catch (error) {
-      hideDashboardSendingSnackbar();
-      showDashboardNotice(error?.message || "Email failed. Try again.", 3600);
-    } finally {
+
+    const releaseButtons = () => {
       buttons.forEach((item) => { item.disabled = false; });
       button.textContent = statusUpdate ? "Status Update" : getShipmentMessageButtonLabel(shipment);
-    }
+    };
+
+    showDashboardEmailUndo(
+      statusUpdate ? "Sending status update…" : "Sending message…",
+      "Sent",
+      async () => {
+      try {
+        const result = await sendShipmentEmail(shipment, { statusUpdate });
+        if (!statusUpdate && result?.success === true && !result?.queued) {
+          const messageSentAt = String(result.messageSentAt || new Date().toISOString());
+          shipment.messageSent = true;
+          shipment.messageSentAt = messageSentAt;
+          if (editingRecord?.type === "Shipment" && String(editingRecord.id) === String(shipment.id)) {
+            editingRecord = { ...editingRecord, messageSent: true, messageSentAt };
+          }
+          const page = dataTabPages.get("Dashboard");
+          if (page?.records) {
+            page.records = page.records.map((record) => String(record.id) === String(shipment.id)
+              ? { ...record, messageSent: true, messageSentAt }
+              : record);
+            dataTabPages.set("Dashboard", page);
+          }
+        }
+        if (result?.queued) showDashboardNotice("Email queued. It will send when connected.", 5000);
+      } catch (error) {
+        const detail = error?.message || "Connection error. Try again.";
+        const message = /email|message not sent/i.test(detail) ? detail : `Email not sent. ${detail}`;
+        showDashboardNotice(message, 6500);
+      } finally {
+        releaseButtons();
+      }
+      },
+      releaseButtons
+    );
   };
 
   shipmentSelectionMessageButton?.addEventListener("click", () => {
@@ -4073,7 +4465,9 @@
     });
     const tabName = tab.dataset.tabName || tab.textContent.trim();
     const isSystemAccess = tabName === "System Access";
+    const isAppearance = tabName === "Appearance";
     if (dashboardTitle) dashboardTitle.textContent = tabName;
+    if (appearancePanel) appearancePanel.hidden = !isAppearance;
     if (systemAccessTabs) systemAccessTabs.hidden = !isSystemAccess;
     if (advancedPanel) advancedPanel.hidden = true;
     if (languagesPanel) languagesPanel.hidden = true;
@@ -4091,6 +4485,7 @@
       if (activeSystemAccessTab === "assets") void loadSiteAssetsOnDemand();
       else void loadPreferencesOnDemand();
     }
+    if (shouldLoadData && isAppearance) void loadAppearanceSettings();
     if (createdTabPanel) createdTabPanel.hidden = true;
     shipmentEditLoadSequence += 1;
     testimonialEditLoadSequence += 1;
@@ -4670,7 +5065,7 @@
       updateShipmentImagesField();
     }
     captureCreatedTabState();
-    showDashboardSaveSnackbar(isEditing ? "Updating…" : "Creating…");
+    const saveFeedback = showDashboardSaveSnackbar(isEditing ? "Updating…" : "Saving…", isEditing ? "Updated" : "Saved");
     returnFromCreatedTab(false, false);
 
     try {
@@ -4716,22 +5111,10 @@
           quote: values.get("quote")
           }));
 
-      hideDashboardSaveSnackbar();
       commitInFlightPreview(previewId, saved, isEditing);
-      if (savingView === "Testimonial") {
-        // Keep testimonial post confirmations short; record IDs are not useful
-        // in a success notice and can make the message unnecessarily long.
-        showDashboardNotice(isEditing ? "Updated" : "Posted", 2600);
-      } else if (saved?.pendingSync) {
-        // Keep the user's confirmation calm and simple. Detailed sync state is
-        // available from the dashboard header, not in record-specific notices.
-        showDashboardNotice("Saved", 2600);
-      } else {
-        showDashboardNotice(`${saved.id} ${isEditing ? "updated" : "created"}.`);
-      }
       void loadDataTab(refreshTabName, false, null, false);
     } catch (error) {
-      hideDashboardSaveSnackbar();
+      saveFeedback.hide();
       removeInFlightPreview(previewId);
       void loadDataTab(refreshTabName, false, null, false);
       showDashboardNotice(error?.message || "Could not save item. Try again.", 3200);

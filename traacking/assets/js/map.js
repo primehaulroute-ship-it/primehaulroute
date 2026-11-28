@@ -1503,13 +1503,16 @@
       statusText.textContent = isLiveRoute ? "Saving live route…" : "Saving status and location…";
       statusText.classList.remove("is-error", "is-success");
     }
+    const saveFeedback = beginCurrentLocationSaveFeedback(
+      isLiveRoute ? "Saving live route…" : "Saving changes…",
+      isLiveRoute && shouldMove ? "Saved" : "Updated"
+    );
 
     try {
       if (isLiveRoute && !shouldMove) {
         const existing = window.DeliveryApp.config?.locationAutomation || {};
-        let stopOutcome = "stopped";
         if (existing.enabled) {
-          stopOutcome = await stopLocationAutomationAtCurrentPosition(existing);
+          await stopLocationAutomationAtCurrentPosition(existing);
         } else {
           const disabledAutomation = {
             ...existing,
@@ -1532,9 +1535,6 @@
         state.liveRouteStartLocation = null;
         hideLocationModals();
         setCurrentLocationSaveButtonVisible(true);
-        showCurrentLocationSnackbar(stopOutcome === "completed"
-          ? "Live route completed. Current location updated."
-          : "Live route stopped. Current location saved.");
         return;
       }
 
@@ -1553,11 +1553,13 @@
         if (!liveRouteStart || !liveRouteEnd || !Number.isFinite(startRouteRatio) || !Number.isFinite(endRouteRatio)) {
           statusText.textContent = "Could not place route marker.";
           statusText.classList.add("is-error");
+          saveFeedback.fail("Could not place route marker.");
           return;
         }
         if (endRouteRatio <= startRouteRatio + 0.0005) {
           statusText.textContent = "Choose an endpoint ahead on the route.";
           statusText.classList.add("is-error");
+          saveFeedback.fail("Choose an endpoint ahead on the route.");
           return;
         }
         if (!isLiveRoute) locationToSave = { ...locationToSave, latitude: liveRouteStart.lat, longitude: liveRouteStart.lng };
@@ -1621,13 +1623,14 @@
       }
       hideLocationModals();
       setCurrentLocationSaveButtonVisible(true);
-      showCurrentLocationSnackbar(isLiveRoute ? "Live route saved" : "Status and location saved");
     } catch (error) {
       console.error("Shipment status/location update failed:", error);
+      const errorMessage = error?.message && error.message.length <= 72
+        ? error.message
+        : (isLiveRoute ? "Could not save live route. Try again." : "Could not save changes. Try again.");
+      saveFeedback.fail(errorMessage);
       if (statusText) {
-        statusText.textContent = error?.message && error.message.length <= 72
-          ? error.message
-          : (isLiveRoute ? "Could not save live route. Try again." : "Could not save changes. Try again.");
+        statusText.textContent = errorMessage;
         statusText.classList.add("is-error");
       }
     } finally {
@@ -2155,10 +2158,15 @@
 
   let currentLocationSnackbarTimer = null;
   let currentLocationSnackbarAction = null;
+  let currentLocationSaveTransitionTimer = null;
 
   function hideCurrentLocationSnackbar() {
     const snackbar = document.getElementById("currentLocationSnackbar");
     const actionButton = document.getElementById("currentLocationSnackbarAction");
+    if (currentLocationSaveTransitionTimer) {
+      window.clearTimeout(currentLocationSaveTransitionTimer);
+      currentLocationSaveTransitionTimer = null;
+    }
     if (currentLocationSnackbarTimer) {
       window.clearTimeout(currentLocationSnackbarTimer);
       currentLocationSnackbarTimer = null;
@@ -2174,6 +2182,10 @@
     const messageElement = document.getElementById("currentLocationSnackbarMessage");
     const actionButton = document.getElementById("currentLocationSnackbarAction");
     if (!snackbar || !messageElement) return;
+    if (currentLocationSaveTransitionTimer) {
+      window.clearTimeout(currentLocationSaveTransitionTimer);
+      currentLocationSaveTransitionTimer = null;
+    }
     if (currentLocationSnackbarTimer) {
       window.clearTimeout(currentLocationSnackbarTimer);
       currentLocationSnackbarTimer = null;
@@ -2212,6 +2224,24 @@
         hideCurrentLocationSnackbar();
       }, duration);
     }
+  }
+
+  function beginCurrentLocationSaveFeedback(pendingMessage, successMessage) {
+    showCurrentLocationSnackbar(pendingMessage, 0);
+    currentLocationSaveTransitionTimer = window.setTimeout(() => {
+      currentLocationSaveTransitionTimer = null;
+      showCurrentLocationSnackbar(successMessage, 2400);
+    }, 1000);
+
+    return {
+      fail(message) {
+        if (currentLocationSaveTransitionTimer) {
+          window.clearTimeout(currentLocationSaveTransitionTimer);
+          currentLocationSaveTransitionTimer = null;
+        }
+        showCurrentLocationSnackbar(message, 5200);
+      }
+    };
   }
 
   document.getElementById("currentLocationSnackbarAction")?.addEventListener("click", () => {

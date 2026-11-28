@@ -13,7 +13,9 @@ import {
   invalidatePublicAssetCache,
   invalidatePublicSettingsCache,
   loadPublicAssetMetadata,
-  loadPublicSiteSettings
+  loadPublicSiteSettings,
+  normalizeAppearanceColors,
+  DEFAULT_APPEARANCE_COLORS
 } from "../_lib/site-settings.js";
 
 const SETTINGS_PATH = "private/settings";
@@ -480,13 +482,18 @@ async function servePublicAsset(env, key, request) {
   const requestedVersion = requestUrl.searchParams.get("v");
   if (requestedVersion && requestedVersion !== version) {
     requestUrl.searchParams.set("v", version);
-    return Response.redirect(requestUrl.toString(), 307);
+    return new Response(null, {
+      status: 307,
+      headers: { location: requestUrl.toString(), "cache-control": "no-store" }
+    });
   }
 
   const etag = `W/"${version.replace(/[^a-zA-Z0-9._-]/g, "-")}"`;
   const headers = new Headers({
     "content-type": asset.mimeType,
-    "cache-control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000, immutable",
+    // The URL contains the Firestore updatedAt version. A replacement gets a
+    // different URL, so the browser may safely keep this exact image for 30 days.
+    "cache-control": "public, max-age=2592000, s-maxage=604800, stale-while-revalidate=2592000, immutable",
     "x-content-type-options": "nosniff",
     "etag": etag
   });
@@ -509,9 +516,69 @@ async function saveAsset(env, key, dataUrl) {
   return { [key]: dataUrl };
 }
 
-async function getImages(env, shipmentId) {
+async function getShipmentImageDocuments(env, shipmentId) {
   const docs = await listDocuments(env, `shipments/${encodeURIComponent(shipmentId)}/images`, 10);
-  return docs.sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0)).map((item) => imageDocumentToDataUrl(item)).filter(Boolean);
+  return docs
+    .filter((item) => item?.base64Data && item?.mimeType)
+    .sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
+}
+
+async function getImages(env, shipmentId) {
+  const docs = await getShipmentImageDocuments(env, shipmentId);
+  return docs.map((item) => imageDocumentToDataUrl(item)).filter(Boolean);
+}
+
+async function getPublicShipmentImageUrls(env, shipmentId, requestUrl) {
+  const docs = await getShipmentImageDocuments(env, shipmentId);
+  return docs.map((image) => {
+    const imageUrl = new URL(
+      `/api/public/shipment-images/${encodeURIComponent(shipmentId)}/${encodeURIComponent(image.id)}`,
+      requestUrl
+    );
+    imageUrl.searchParams.set("v", String(image.createdAt || image.updatedAt || image.id || "1"));
+    return imageUrl.toString();
+  });
+}
+
+async function servePublicShipmentImage(env, shipmentId, imageId, request) {
+  const notFound = () => new Response("Not found", {
+    status: 404,
+    headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" }
+  });
+  if (!shipmentId || !imageId || shipmentId.includes("/") || imageId.includes("/")) return notFound();
+
+  const shipment = await getDocument(env, idPath("shipments", shipmentId));
+  if (!shipment || shipment.isArchived) return notFound();
+
+  const image = await getDocument(env, `shipments/${encodeURIComponent(shipmentId)}/images/${encodeURIComponent(imageId)}`);
+  if (!image?.base64Data || !image.mimeType) return notFound();
+
+  // Shipment image document IDs are newly generated whenever an image is
+  // replaced. The creation timestamp is also embedded in the URL so each
+  // public image response is immutable and safe for browser-managed caching.
+  const version = String(image.createdAt || image.updatedAt || image.id || "1");
+  const url = new URL(request.url);
+  const requestedVersion = url.searchParams.get("v");
+  if (requestedVersion && requestedVersion !== version) {
+    url.searchParams.set("v", version);
+    return new Response(null, {
+      status: 307,
+      headers: { location: url.toString(), "cache-control": "no-store" }
+    });
+  }
+
+  const etag = `W/"shipment-${String(image.id || imageId).replace(/[^a-zA-Z0-9._-]/g, "-")}-${version.replace(/[^a-zA-Z0-9._-]/g, "-")}"`;
+  const headers = new Headers({
+    "content-type": image.mimeType,
+    "cache-control": "public, max-age=2592000, s-maxage=604800, stale-while-revalidate=2592000, immutable",
+    "x-content-type-options": "nosniff",
+    "etag": etag
+  });
+  if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers });
+
+  const bytes = decodeBase64Bytes(image.base64Data);
+  headers.set("content-length", String(bytes.byteLength));
+  return new Response(bytes, { status: 200, headers });
 }
 
 async function replaceImages(env, shipmentId, images = []) {
@@ -613,7 +680,7 @@ async function findShipmentByStoredId(env, shipmentId) {
   return matches[0] || null;
 }
 
-async function getShipmentWithRelations(env, shipmentId, { includePrivate = false } = {}) {
+async function getShipmentWithRelations(env, shipmentId, { includePrivate = false, publicImageUrls = false, requestUrl = "" } = {}) {
   const requestedId = String(shipmentId || "").normalize("NFKC").trim();
   let record = await getDocument(env, idPath("shipments", requestedId));
   if (!record && requestedId.toLowerCase() !== requestedId) {
@@ -631,8 +698,11 @@ async function getShipmentWithRelations(env, shipmentId, { includePrivate = fals
   const trackingId = String(record.trackingId || record.trackingNumber || record.trackingNo || record.tracking_number || record.tracking_code || record.shipmentId || record.id || shipmentId);
   // The primary shipment document is the result. Optional image/history
   // collections must not turn a valid tracking lookup into a 500 response.
+  const imageLoader = publicImageUrls
+    ? getPublicShipmentImageUrls(env, documentId, requestUrl)
+    : getImages(env, documentId);
   const [imagesResult, historyResult] = await Promise.allSettled([
-    getImages(env, documentId),
+    imageLoader,
     getHistory(env, documentId)
   ]);
   const images = imagesResult.status === "fulfilled" ? imagesResult.value : [];
@@ -1472,12 +1542,13 @@ async function actionRecords(env, entries, action) {
   return snapshots;
 }
 
-async function publicShipment(env, shipmentId) {
+async function publicShipment(env, shipmentId, requestUrl) {
   // Prefer the exact Firestore document key; getShipmentWithRelations also
   // supports an indexed exact-id fallback for older/imported records. It never
-  // scans the collection or searches unrelated collections. The selected
-  // shipment's images and history are loaded only for the initial details view.
-  const result = await getShipmentWithRelations(env, shipmentId);
+  // scans the collection or searches unrelated collections. Public gallery
+  // images are returned as versioned image URLs so the browser can cache each
+  // image independently instead of receiving Base64 inside this JSON payload.
+  const result = await getShipmentWithRelations(env, shipmentId, { publicImageUrls: true, requestUrl });
   if (result.data.isArchived) throw new HttpError(404, "We couldn't find a shipment with that tracking ID.", "shipment_not_found");
   return result;
 }
@@ -1633,6 +1704,10 @@ async function route(request, env) {
     return servePublicAsset(env, parts[2], request);
   }
 
+  if (parts[0] === "public" && parts[1] === "shipment-images" && parts[2] && parts[3] && parts.length === 4 && method === "GET") {
+    return servePublicShipmentImage(env, parts[2], parts[3], request);
+  }
+
   if (parts[0] === "public" && parts[1] === "assets" && parts.length === 2 && method === "GET") {
     const keys = String(url.searchParams.get("keys") || "").split(",").map((item) => item.trim()).filter(Boolean);
     return json(await loadPublicAssetUrls(env, keys, request.url), 200, {
@@ -1724,7 +1799,7 @@ async function route(request, env) {
   }
 
   if (parts[0] === "public" && parts[1] === "shipments" && parts[2] && parts.length === 3 && method === "GET") {
-    return json(await publicShipment(env, parts[2]));
+    return json(await publicShipment(env, parts[2], request.url));
   }
 
   if (parts[0] === "public" && parts[1] === "testimonials" && method === "GET") {
@@ -1904,6 +1979,8 @@ async function route(request, env) {
       siteTitle: String(settings.siteTitle || "Traacking"),
       siteBranding: String(settings.siteBranding || "Traacking"),
       siteDescription: String(settings.siteDescription || ""),
+      appearanceMode: settings.appearanceMode === "light" ? "light" : "dark",
+      appearanceColors: normalizeAppearanceColors(settings.appearanceColors),
       preferredLanguage: String(settings.preferredLanguage || "en"),
       contactEmail: String(settings.contactEmail || ""),
       contactPhone: String(settings.contactPhone || ""),
@@ -1916,6 +1993,27 @@ async function route(request, env) {
     const patch = {};
     for (const key of ["siteTitle", "siteBranding", "siteDescription", "contactEmail", "contactPhone", "scripts"]) {
       if (Object.hasOwn(body, key)) patch[key] = clampString(body[key], key === "scripts" ? 20000 : 500, key);
+    }
+    if (Object.hasOwn(body, "appearanceMode")) {
+      const appearanceMode = String(body.appearanceMode || "").trim().toLowerCase();
+      if (!["dark", "light"].includes(appearanceMode)) {
+        throw new HttpError(400, "Choose either light or dark appearance.", "validation_error");
+      }
+      patch.appearanceMode = appearanceMode;
+    }
+    if (Object.hasOwn(body, "appearanceColors")) {
+      if (!body.appearanceColors || typeof body.appearanceColors !== "object" || Array.isArray(body.appearanceColors)) {
+        throw new HttpError(400, "Choose valid website brand colors.", "validation_error");
+      }
+      const currentSettings = await getDocument(env, PUBLIC_SITE_SETTINGS_PATH) || {};
+      const mergedColors = { ...normalizeAppearanceColors(currentSettings.appearanceColors), ...body.appearanceColors };
+      for (const key of Object.keys(DEFAULT_APPEARANCE_COLORS)) {
+        const value = String(mergedColors[key] || "").trim();
+        if (!/^#[0-9a-fA-F]{6}$/.test(value)) {
+          throw new HttpError(400, `Enter a valid HEX color for ${key}.`, "validation_error");
+        }
+      }
+      patch.appearanceColors = normalizeAppearanceColors(mergedColors);
     }
     if (Object.hasOwn(patch, "contactEmail")) {
       if (!patch.contactEmail) throw new HttpError(400, "Contact email is required.", "validation_error");
@@ -1931,6 +2029,8 @@ async function route(request, env) {
       siteTitle: String(saved?.siteTitle || "Traacking"),
       siteBranding: String(saved?.siteBranding || "Traacking"),
       siteDescription: String(saved?.siteDescription || ""),
+      appearanceMode: saved?.appearanceMode === "light" ? "light" : "dark",
+      appearanceColors: normalizeAppearanceColors(saved?.appearanceColors),
       contactEmail: String(saved?.contactEmail || ""),
       contactPhone: String(saved?.contactPhone || ""),
       scripts: String(saved?.scripts || "")
@@ -1958,6 +2058,32 @@ async function route(request, env) {
       passwordConfigured: Boolean(stored.password),
       updatedAt: String(stored.updatedAt || "")
     });
+  }
+
+  if (parts[0] === "private" && parts[1] === "smtp" && parts[2] === "test" && parts.length === 3 && method === "POST") {
+    // Send a real test message using the saved private SMTP configuration.
+    // The recipient is the site contact email; the browser cannot choose an
+    // arbitrary destination or access the SMTP credentials.
+    const siteSettings = await loadPublicSiteSettings(env);
+    const recipient = cleanEmail(siteSettings.contactEmail);
+    if (!/^\S+@\S+\.\S+$/.test(recipient)) {
+      throw new HttpError(503, "Add a site contact email in Preferences first.", "contact_email_not_configured");
+    }
+    const siteName = String(siteSettings.siteBranding || INITIAL_SETUP_DEFAULTS.siteBranding).trim() || INITIAL_SETUP_DEFAULTS.siteBranding;
+    const testedAt = now();
+    await sendConfiguredSmtpEmail({
+      name: siteName,
+      to: recipient,
+      subject: `${siteName} SMTP test email`,
+      message: buildEmailHtml({
+        siteName,
+        heading: "SMTP test email",
+        intro: "Your saved SMTP configuration successfully sent this test message.",
+        details: [`Recipient: ${recipient}`, `Time: ${testedAt}`],
+        content: "You can use this SMTP configuration for website notifications."
+      })
+    }, { env, request });
+    return authJson({ success: true, recipient, acceptedAt: testedAt });
   }
 
   if (parts[0] === "private" && parts[1] === "smtp" && parts.length === 2 && method === "PATCH") {

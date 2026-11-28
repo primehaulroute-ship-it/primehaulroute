@@ -1,0 +1,869 @@
+/* Brand colors are injected from the saved public preferences by the edge middleware. */
+:root:not(.dashboard-map-mode) {
+  --site-color-lemon: #D9F43D;
+  --site-color-olive: #3F4800;
+  --site-color-black: #111111;
+  --site-color-forest: #101511;
+}
+
+/* Public-site appearance only. The dashboard intentionally does not load this file. */
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) {
+  color-scheme: dark;
+  --public-bg: var(--site-color-forest, #101511);
+  --public-surface: #171e19;
+  --public-surface: color-mix(in srgb, var(--site-color-forest, #101511) 78%, white);
+  --public-surface-raised: #202a22;
+  --public-surface-raised: color-mix(in srgb, var(--site-color-forest, #101511) 62%, white);
+  --public-ink: #f7f8f4;
+  --public-muted: rgba(255, 255, 255, .68);
+  --public-soft-muted: rgba(255, 255, 255, .52);
+  --public-line: rgba(255, 255, 255, .14);
+  --public-accent-text: var(--site-color-lemon, #d9f43d);
+  --public-field-bg: #171e19;
+  --public-field-ink: #f7f8f4;
+  --public-field-border: rgba(255, 255, 255, .18);
+  --login-ink: #f7f8f4;
+  --login-muted: rgba(255, 255, 255, .68);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) body {
+  background: var(--public-bg);
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-page {
+  background:
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--site-color-lemon, #D9F43D) 9%, transparent), transparent 32%),
+    linear-gradient(135deg, var(--site-color-forest, #101511) 0%, #171e19 100%);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-aside {
+  background: var(--site-color-forest, #101511);
+  color: #f7f8f4;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-kicker {
+  color: var(--site-color-lemon, #d9f43d);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-panel h1 {
+  color: #f7f8f4;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-form input {
+  border-color: rgba(255, 255, 255, .2);
+  background: #171e19;
+  color: #f7f8f4;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-form input::placeholder {
+  color: rgba(255, 255, 255, .48);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-form button {
+  border-color: var(--site-color-lemon, #d9f43d);
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-home-link {
+  border-color: rgba(255, 255, 255, .28);
+  color: #f7f8f4;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .login-home-link:hover {
+  border-color: var(--site-color-lemon, #d9f43d);
+  background: color-mix(in srgb, var(--site-color-lemon, #D9F43D) 8%, transparent);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .access-feedback.is-error {
+  color: #ffaaa2;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .access-feedback.is-success {
+  color: #a9e8b2;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .page-loader[data-context="public"],
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .page-loader[data-context="access"] {
+  --loader-bg: var(--site-color-forest, #101511);
+  --loader-fg: #f7f8f4;
+  --loader-accent: var(--site-color-lemon, #d9f43d);
+}
+
+/* Light palette for every public route and the access page. */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) {
+  color-scheme: light;
+  --public-bg: #f4f6f0;
+  --public-surface: #ffffff;
+  --public-surface-raised: #f9faf6;
+  --public-ink: var(--site-color-black, #111111);
+  --public-muted: rgba(24, 34, 27, .72);
+  --public-soft-muted: rgba(24, 34, 27, .58);
+  --public-line: rgba(24, 34, 27, .14);
+  --public-accent-text: var(--site-color-olive, #3f4800);
+  --public-field-bg: #ffffff;
+  --public-field-ink: var(--site-color-black, #111111);
+  --public-field-border: #cbd3c9;
+  --ink: var(--site-color-black, #111111);
+  --paper: #f4f6f0;
+  --muted: rgba(24, 34, 27, .68);
+  --line: rgba(24, 34, 27, .14);
+  --login-ink: var(--site-color-black, #111111);
+  --login-muted: rgba(24, 34, 27, .68);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) body,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-page,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-metric,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-page,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-success-screen {
+  background-color: var(--public-bg);
+  color: var(--public-ink);
+}
+
+/* Navigation and site chrome */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-header,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-header,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-nav,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-nav {
+  background: #ffffff;
+  border-color: var(--public-line);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-brand,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-brand,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta),
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-nav a:not(.legal-contact),
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-nav a:not(.logistics-track-contact) {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta).active,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta):hover,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-nav a:hover,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-nav a.active {
+  color: #111a13;
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .menu-toggle {
+  border-color: var(--public-line);
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav .dashboard-cta,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav .get-help-cta.is-cta,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-nav .legal-contact,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-nav .logistics-track-contact {
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
+}
+
+/* Home page */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-hero::before {
+  background: linear-gradient(90deg, rgba(248, 250, 244, .96) 0%, rgba(248, 250, 244, .84) 52%, rgba(248, 250, 244, .56) 100%);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-title,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-section-title,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-benefits-statement,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-service h3,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-step h3,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-image-feature-copy h3 {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-hero-copy,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-section-copy,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-metric span,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-service p,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-step p,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-benefit-list li,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-scale-content p:not(.home-section-kicker),
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-image-feature-copy > p:last-child {
+  color: var(--public-muted);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-section-kicker {
+  color: var(--public-accent-text);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-action-secondary {
+  border-color: rgba(24, 34, 27, .34);
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-service,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-step,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-scale-figure,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-image-feature {
+  border-color: var(--public-line);
+  background: var(--public-surface);
+  box-shadow: 0 12px 32px rgba(24, 34, 27, .055);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-benefit-list li::marker {
+  color: var(--public-accent-text);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-cta {
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-cta .home-action-secondary {
+  border-color: var(--site-color-black, #111111);
+  color: var(--site-color-black, #111111);
+}
+
+/* Services and testimonials */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .services-title,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonials-title,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-title,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-title {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .services-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .service-number,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-detail-label,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonials-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonial-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-kicker {
+  color: var(--public-accent-text);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .services-copy,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .service-detail,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonials-copy,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonials-state,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-copy,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-detail-note,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-detail-value.is-placeholder-value,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-detail-item.is-placeholder .contact-detail-note,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-copy {
+  color: var(--public-muted);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .service-card,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonial-card,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonials-feature,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-detail-item,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form-panel {
+  border-color: var(--public-line);
+  background: var(--public-surface);
+  box-shadow: 0 12px 32px rgba(24, 34, 27, .055);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonial-quote,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonials-feature-copy h2,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-detail-value,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form-header h2 {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonials-feature-copy > p:last-child {
+  color: rgba(255, 255, 255, .86);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonials-feature-copy .testimonials-kicker {
+  color: var(--site-color-lemon, #d9f43d);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form-header p,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form label {
+  color: var(--public-muted);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form input,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form select,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form textarea {
+  border-color: var(--public-field-border);
+  background: var(--public-field-bg);
+  color: var(--public-field-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form select:invalid {
+  color: rgba(24, 34, 27, .55);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form select option {
+  background: #ffffff;
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-success-screen {
+  background: var(--public-bg);
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-success-content h1 {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-success-message {
+  color: var(--public-muted);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-success-track {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-feedback-snackbar {
+  border-color: var(--public-line);
+  background: #ffffff;
+  color: var(--public-ink);
+  box-shadow: 0 12px 32px rgba(24, 34, 27, .14);
+}
+
+/* Tracking page: preserve the hero image but use a pale overlay for readable text. */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) #trackingStep {
+  background-color: var(--public-bg);
+  background-image:
+    linear-gradient(180deg, rgba(247, 249, 243, .94) 0%, rgba(247, 249, 243, .9) 52%, rgba(247, 249, 243, .95) 100%),
+    var(--site-track-trace-background-image, none);
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-title {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-copy,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-label {
+  color: var(--public-muted);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-field {
+  border-color: rgba(24, 34, 27, .18);
+  background: #ffffff;
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-submit {
+  background: var(--site-color-black, #111111);
+  color: #ffffff;
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-error {
+  border-color: rgba(153, 27, 27, .2);
+  background: rgba(153, 27, 27, .08);
+  color: #8d211d;
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .tracking-result-fallback {
+  background: #f1f3ed;
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .tracking-result-fallback-grid > div {
+  border-color: var(--public-line);
+  background: #ffffff;
+}
+
+/* Legal pages and footer */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-header {
+  border-bottom-color: var(--public-line);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-nav a:not(.legal-contact) {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-page,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-content,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-section {
+  color: var(--public-ink);
+  border-color: var(--public-line);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-updated {
+  color: var(--public-muted);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-page a {
+  color: var(--site-color-olive, #3f4800);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .site-footer {
+  border-top: 1px solid var(--public-line);
+  background: #e9ede5;
+  color: rgba(24, 34, 27, .7);
+  box-shadow: 0 -12px 30px rgba(24, 34, 27, .055);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .site-footer-brand {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .site-footer::before {
+  border-top-color: var(--public-line);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .site-footer a:hover {
+  color: var(--site-color-olive, #3f4800);
+}
+
+/* Shared 404 callouts and content dialogs */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-title {
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-secondary {
+  border-color: rgba(24, 34, 27, .3);
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .content-modal-dialog {
+  border-color: var(--public-line);
+  background: #ffffff;
+  box-shadow: 0 24px 80px rgba(24, 34, 27, .18);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .content-modal-close {
+  border-color: var(--public-line);
+  color: var(--public-ink);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .content-modal-body,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .content-modal-body.is-quote {
+  color: var(--public-ink);
+}
+
+/* Translator trigger keeps the brand accent but stays legible in both themes. */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) #traacking-translator-trigger {
+  border-color: var(--site-color-lemon, #d9f43d);
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
+}
+
+/* Access page light theme. */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-page {
+  background:
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--site-color-lemon, #D9F43D) 13%, transparent), transparent 30%),
+    linear-gradient(135deg, #f7f9f4 0%, #e9eee6 100%);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-aside {
+  background: #ffffff;
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-aside-title {
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-aside-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-kicker {
+  color: var(--site-color-olive, #3f4800);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-aside-index {
+  color: rgba(24, 34, 27, .5);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-panel h1 {
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-form input {
+  border-color: #cbd3c9;
+  background: #ffffff;
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-form input::placeholder {
+  color: rgba(24, 34, 27, .48);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-form button {
+  border-color: var(--site-color-black, #111111);
+  background: var(--site-color-black, #111111);
+  color: #ffffff;
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-home-link {
+  border-color: rgba(24, 34, 27, .28);
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .login-home-link:hover {
+  border-color: var(--site-color-black, #111111);
+  background: rgba(24, 34, 27, .06);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .access-feedback.is-error {
+  color: #a32323;
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .access-feedback.is-success {
+  color: #1f6f2a;
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .page-loader[data-context="public"],
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .page-loader[data-context="access"] {
+  --loader-bg: #f7f9f4;
+  --loader-fg: var(--site-color-black, #111111);
+  --loader-accent: #7b900e;
+}
+
+
+/* Dark map-result interface on the public Track & Trace route only. */
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) #app {
+  --white: #171e19;
+  --gray: #aeb8b0;
+  --line: rgba(255, 255, 255, .14);
+  --text: #f4f7f1;
+  --muted: rgba(244, 247, 241, .68);
+  --label: rgba(244, 247, 241, .62);
+  background: var(--site-color-forest, #101511);
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .map-tint {
+  background: rgba(5, 10, 7, .22);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .route-mode,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-badge,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .control,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .bottom-nav {
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(23, 30, 25, .96);
+  color: #f4f7f1;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .route-mode button {
+  color: rgba(244, 247, 241, .78);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .route-mode button.active,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .control.active,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .bottom-nav button.active {
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-badge {
+  border-color: rgba(255, 255, 255, .16);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-badge small,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .route-error-notice p {
+  color: rgba(244, 247, 241, .62);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-badge strong {
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .route-error-notice,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .delivery-panel,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-modal-card {
+  border-color: rgba(255, 255, 255, .14);
+  background: rgba(23, 30, 25, .98);
+  color: #f4f7f1;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, .38);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .delivery-header {
+  background: #171e19;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .delivery-header h1,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .location strong,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .meta strong,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .contact-item strong,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .status-label,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-modal-card h2,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-modal-card strong,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-end-location > span:last-child {
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .location small,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .location span,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .meta label,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .contact-item label,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .contact-item .contact-address,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .delivery-note label,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .delivery-note p,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-modal-card span,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-modal-card small,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-modal-field > label,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-end-label,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-timer-row > span,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-field-help {
+  color: rgba(244, 247, 241, .66);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .meta-grid,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .meta:nth-child(2),
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .meta:nth-child(4),
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .meta:nth-child(n + 3),
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .contact-grid,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .receiver-details,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .contact-item + .contact-item,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .delivery-note,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-modal-header {
+  border-color: rgba(255, 255, 255, .14);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .status-pill {
+  background: #2b352d;
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .action,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .toast,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) #confirmCurrentLocationButton {
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-modal-backdrop {
+  background: rgba(0, 0, 0, .72);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) #currentLocationStatusSelect,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-end-location,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-end-status,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-end-row select,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-timer-row input {
+  border-color: rgba(255, 255, 255, .18);
+  background: var(--site-color-forest, #101511);
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-move-toggle {
+  border-color: rgba(255, 255, 255, .16);
+  background: #202a22;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-move-toggle strong {
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-move-toggle small {
+  color: rgba(244, 247, 241, .62);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) #cancelCurrentLocationButton,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .endpoint-picker-hint button {
+  background: #303a32;
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-switch {
+  background: #58635a;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .current-location-move-toggle input:checked + .current-location-switch {
+  background: var(--site-color-lemon, #d9f43d);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .endpoint-picker-hint {
+  border-color: rgba(255, 255, 255, .16);
+  background: rgba(23, 30, 25, .97);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .32);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .endpoint-picker-hint span {
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .tracking-result-fallback {
+  background: var(--site-color-forest, #101511);
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .tracking-result-fallback-card {
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: #171e19;
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .tracking-result-fallback-card h1,
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .tracking-result-fallback-grid strong {
+  color: #f4f7f1;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .tracking-result-fallback-grid > div {
+  border-color: rgba(255, 255, 255, .14);
+  background: #202a22;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .tracking-result-fallback-note {
+  color: rgba(244, 247, 241, .66);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .tracking-result-fallback-card > button {
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
+}
+
+
+/* Offline fallback page follows the same saved public appearance. */
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) body.offline-page {
+  background: var(--site-color-forest, #101511);
+  color: #f7f8f4;
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) body.offline-page main {
+  border-top-color: var(--site-color-lemon, #d9f43d);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) body.offline-page p {
+  color: rgba(255, 255, 255, .68);
+}
+
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) body.offline-page a {
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) body.offline-page {
+  background: #f4f6f0;
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) body.offline-page main {
+  border-top-color: var(--site-color-olive, #3f4800);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) body.offline-page p {
+  color: rgba(24, 34, 27, .72);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) body.offline-page a {
+  background: var(--site-color-black, #111111);
+  color: #ffffff;
+}
+
+
+/* Contrast refinements for small labels and actions on pale surfaces. */
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-metric strong,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-service-number,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-step-number,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-scale-aside span,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-benefit-list li::before,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .service-number,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .service-card-more,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonial-author,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonial-card-more,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-status,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-kicker,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-code {
+  color: var(--site-color-olive, #3f4800);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-metrics,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-process,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-benefits,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-scale {
+  border-color: var(--public-line);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-metric + .home-metric,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-benefit-list li,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .home-scale-aside span {
+  border-color: var(--public-line);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-secondary {
+  border-color: rgba(24, 34, 27, .34);
+  color: var(--site-color-black, #111111);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-title {
+  text-shadow: none;
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form input::placeholder,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form textarea::placeholder {
+  color: rgba(24, 34, 27, .48);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form input:focus,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form select:focus,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .contact-form textarea:focus {
+  border-color: var(--site-color-olive, #3f4800);
+  outline-color: rgba(82, 98, 13, .18);
+}
+
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .content-modal-label,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .content-modal-title {
+  color: var(--site-color-olive, #3f4800);
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .service-card-more:hover,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .testimonial-card-more:hover,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .site-footer a:hover {
+  color: #344008;
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:focus-visible,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-nav a:focus-visible,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-nav a:focus-visible,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .not-found-actions a:focus-visible {
+  outline-color: var(--site-color-olive, #3f4800);
+}
+
+/*
+ * Entry/page loaders follow the administrator's saved public appearance.
+ * These selectors intentionally target only public and access loaders; the
+ * dashboard loader keeps its existing dashboard-specific palette.
+ */
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .page-loader[data-context="public"],
+html[data-site-appearance-mode="dark"]:not(.dashboard-map-mode) .page-loader[data-context="access"] {
+  color-scheme: dark;
+  --loader-bg: var(--public-bg, var(--site-color-forest, #101511));
+  --loader-fg: var(--public-ink, #f7f8f4);
+  --loader-muted: var(--public-muted, rgba(255, 255, 255, .68));
+  --loader-accent: var(--public-accent-text, var(--site-color-lemon, #d9f43d));
+}
+
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .page-loader[data-context="public"],
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .page-loader[data-context="access"] {
+  color-scheme: light;
+  --loader-bg: var(--public-bg, #f4f6f0);
+  --loader-fg: var(--public-ink, var(--site-color-black, #111111));
+  --loader-muted: var(--public-muted, rgba(24, 34, 27, .72));
+  --loader-accent: var(--public-accent-text, var(--site-color-olive, #3f4800));
+}
+
+/* Keep every loader element readable when the selected appearance changes. */
+html:not(.dashboard-map-mode) .page-loader[data-context="public"] .page-loader-message,
+html:not(.dashboard-map-mode) .page-loader[data-context="access"] .page-loader-message {
+  color: var(--loader-muted, color-mix(in srgb, var(--loader-fg) 66%, transparent));
+}
+
+html:not(.dashboard-map-mode) .page-loader[data-context="public"] .page-loader-progress,
+html:not(.dashboard-map-mode) .page-loader[data-context="access"] .page-loader-progress {
+  background: color-mix(in srgb, var(--loader-accent) 18%, transparent);
+}
+
+html:not(.dashboard-map-mode) .page-loader[data-context="public"] .page-loader-retry,
+html:not(.dashboard-map-mode) .page-loader[data-context="access"] .page-loader-retry {
+  border-color: color-mix(in srgb, var(--loader-fg) 28%, transparent);
+  background: transparent;
+  color: var(--loader-fg);
+}
+
+html:not(.dashboard-map-mode) .page-loader[data-context="public"] .page-loader-retry:hover,
+html:not(.dashboard-map-mode) .page-loader[data-context="access"] .page-loader-retry:hover {
+  background: color-mix(in srgb, var(--loader-accent) 12%, transparent);
+}
+
+html:not(.dashboard-map-mode) .page-loader[data-context="public"] .page-loader-retry:focus-visible,
+html:not(.dashboard-map-mode) .page-loader[data-context="access"] .page-loader-retry:focus-visible {
+  outline: 2px solid var(--loader-accent);
+  outline-offset: 3px;
+}
+

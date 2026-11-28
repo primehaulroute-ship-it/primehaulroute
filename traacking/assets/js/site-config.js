@@ -47,22 +47,31 @@
     const current = getComputedStyle(htmlElement).getPropertyValue(variable).trim();
     return cssVariableUrl(current);
   };
-  const preloadBackground = (target) => {
+  const resolveCachedImageUrl = async (url) => {
+    const cache = window.DeliveryApp?.imageCache;
+    if (typeof cache?.resolve !== "function") return url;
+    try { return await cache.resolve(url); }
+    catch (_) { return url; }
+  };
+
+  const preloadBackground = async (target) => {
     const pending = pendingBackgrounds.get(target);
     if (!pending) return;
+    const resolvedUrl = await resolveCachedImageUrl(pending.url);
+    if (pendingBackgrounds.get(target) !== pending) return;
     const image = new Image();
     image.decoding = "async";
     image.onload = async () => {
       try { if (typeof image.decode === "function") await image.decode(); } catch (_) {}
       if (pendingBackgrounds.get(target) !== pending) return;
-      htmlElement.style.setProperty(pending.variable, `url(${JSON.stringify(pending.url)})`);
+      htmlElement.style.setProperty(pending.variable, `url(${JSON.stringify(resolvedUrl)})`);
       activeBackgroundUrls.set(target, pending.url);
       pendingBackgrounds.delete(target);
     };
     image.onerror = () => {
       if (pendingBackgrounds.get(target) === pending) pendingBackgrounds.delete(target);
     };
-    image.src = pending.url;
+    image.src = resolvedUrl;
   };
   const lazyBackgroundObserver = typeof IntersectionObserver === "function"
     ? new IntersectionObserver((entries) => {
@@ -102,22 +111,29 @@
   // Stage a new image off-DOM so the currently displayed image remains visible
   // until the replacement is fully downloaded and decoded. Repeated application
   // of the same versioned URL is a no-op.
-  const applyImageSourceWhenReady = (image, source) => {
+  const applyImageSourceWhenReady = async (image, source) => {
     if (!image) return;
     const nextUrl = normalizeAssetUrl(source);
     if (!nextUrl) return;
+    if (image.dataset.imageCacheOriginal === nextUrl && image.dataset.imageCacheResolved) {
+      delete image.dataset.pendingSiteAssetSrc;
+      return;
+    }
     const currentUrl = normalizeAssetUrl(image.getAttribute("src") || image.src || image.currentSrc);
     if (currentUrl === nextUrl) {
-      // Cancel any older in-flight replacement if the desired version is already visible.
       delete image.dataset.pendingSiteAssetSrc;
       return;
     }
     if (image.dataset.pendingSiteAssetSrc === nextUrl) return;
     image.dataset.pendingSiteAssetSrc = nextUrl;
+    const resolvedUrl = await resolveCachedImageUrl(nextUrl);
+    if (image.dataset.pendingSiteAssetSrc !== nextUrl) return;
 
     // First assignment has no previous image to preserve.
-    if (!currentUrl) {
-      image.setAttribute("src", nextUrl);
+    if (!currentUrl || currentUrl.startsWith("data:") || currentUrl.startsWith("blob:")) {
+      image.dataset.imageCacheOriginal = nextUrl;
+      image.dataset.imageCacheResolved = resolvedUrl;
+      image.setAttribute("src", resolvedUrl);
       delete image.dataset.pendingSiteAssetSrc;
       return;
     }
@@ -127,14 +143,16 @@
     preloader.onload = async () => {
       try { if (typeof preloader.decode === "function") await preloader.decode(); } catch (_) {}
       if (image.dataset.pendingSiteAssetSrc !== nextUrl) return;
-      image.setAttribute("src", nextUrl);
+      image.dataset.imageCacheOriginal = nextUrl;
+      image.dataset.imageCacheResolved = resolvedUrl;
+      image.setAttribute("src", resolvedUrl);
       delete image.dataset.pendingSiteAssetSrc;
     };
     preloader.onerror = () => {
       if (image.dataset.pendingSiteAssetSrc === nextUrl) delete image.dataset.pendingSiteAssetSrc;
       // Keep the previous image visible when the replacement cannot be loaded.
     };
-    preloader.src = nextUrl;
+    preloader.src = resolvedUrl;
   };
   const serverRenderedConfig = {
     siteTitle: String(htmlElement.getAttribute("data-site-title") || "").trim(),

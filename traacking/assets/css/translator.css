@@ -30,10 +30,10 @@ body { top: 0 !important; }
   min-height: 40px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--accent, #d9f43d);
+  border: 1px solid var(--accent, var(--site-color-lemon, #d9f43d));
   border-radius: 11px;
-  background: var(--accent, #d9f43d);
-  color: #101511;
+  background: var(--accent, var(--site-color-lemon, #d9f43d));
+  color: var(--site-color-forest, #101511);
   box-shadow: none;
   cursor: pointer;
   visibility: visible !important;
@@ -44,7 +44,7 @@ body { top: 0 !important; }
 #traacking-translator-trigger svg { width: 21px; height: 21px; display: block; }
 #traacking-translator-trigger:hover { transform: translateY(-1px); }
 #traacking-translator-trigger:focus-visible {
-  outline: 3px solid rgba(217, 244, 61, .45);
+  outline: 3px solid color-mix(in srgb, var(--site-color-lemon, #D9F43D) 45%, transparent);
   outline-offset: 3px;
 }
 @media (max-width: 700px) {

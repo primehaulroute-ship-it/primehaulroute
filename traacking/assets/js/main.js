@@ -3,7 +3,7 @@
 
   // Keep the public tracking form lightweight. Leaflet and the large map controller
   // are downloaded only when a shipment is actually opened.
-  const MAP_ASSET_VERSION = "20261124-map-address-error-reporting-v2";
+  const MAP_ASSET_VERSION = "20261127-save-feedback-1s";
   let mapAssetsPromise = null;
 
   function loadMapStylesheet() {

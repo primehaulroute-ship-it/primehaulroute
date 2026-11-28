@@ -1,24 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site-appearance-mode="dark">
 <head>
+  <script>
+    // Offline fallback: use the last admin-selected public appearance before CSS paints.
+    try {
+      const saved = JSON.parse(localStorage.getItem("deliveryapp-public-appearance-mode") || "null");
+      if (saved && ["dark", "light"].includes(saved.mode)) {
+        document.documentElement.dataset.siteAppearanceMode = saved.mode;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute("content", saved.mode === "light" ? "#f4f6f0" : "#101511");
+      }
+    } catch (_) {}
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link href="assets/css/page-loader.css?v=20261125-flat-v1" rel="stylesheet">
+  <link href="assets/css/page-loader.css?v=20261127-brand-palette-v1" rel="stylesheet">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f4f5f2">
+  <meta name="theme-color" content="#101511">
   <title>You're offline | Traacking</title>
   <style>
-    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #202820; background: #f4f5f2; }
+    :root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
     body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
     main { width: 100%; max-width: 520px; border-top: 4px solid #718575; padding-top: 28px; }
     h1 { margin: 0 0 12px; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.05; letter-spacing: -.04em; }
-    p { margin: 0 0 24px; line-height: 1.65; color: #536057; }
-    a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; background: #222b24; color: #fff; text-decoration: none; font-weight: 650; }
+    p { margin: 0 0 24px; line-height: 1.65; color: var(--public-muted, #536057); }
+    a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; background: #d9f43d; color: #111610; text-decoration: none; font-weight: 650; }
     a:focus-visible { outline: 3px solid #718575; outline-offset: 3px; }
   </style>
+  <link href="assets/css/appearance.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
 </head>
-<body data-loader-context="public">
+<body class="offline-page" data-loader-context="public">
   <div aria-live="polite" class="page-loader" hidden data-context="public" data-page-loader role="status">
     <div class="page-loader-inner">
       <div class="page-loader-brand"><img alt="" src="assets/favicon.svg"><span class="page-loader-brand-name" data-loader-title></span></div>
@@ -33,5 +45,7 @@
     <a href="/">Back to home</a>
   </main>
   <script defer src="assets/js/page-loader-brand-clean.js?v=20261125-brand-clean-v1"></script>
+  <script defer src="assets/js/appearance.js?v=20261127-palette-v1"></script>
+  <script defer src="assets/js/image-cache.js?v=20261127-localstorage-indexeddb-v1"></script>
 </body>
 </html>

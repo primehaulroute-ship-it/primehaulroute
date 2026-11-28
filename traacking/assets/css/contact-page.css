@@ -30,7 +30,7 @@
 
 .contact-kicker {
   margin: 0 0 14px;
-  color: #d9f43d;
+  color: var(--site-color-lemon, #d9f43d);
   font-size: 11px;
   font-weight: 850;
   letter-spacing: .16em;
@@ -72,7 +72,7 @@
 }
 
 .contact-detail-label {
-  color: #d9f43d;
+  color: var(--site-color-lemon, #d9f43d);
   font-size: 11px;
   font-weight: 850;
   letter-spacing: .12em;
@@ -94,8 +94,8 @@
 
 .contact-detail-item.is-placeholder {
   border-style: dashed;
-  border-color: rgba(217, 244, 61, .28);
-  background: rgba(217, 244, 61, .035);
+  border-color: color-mix(in srgb, var(--site-color-lemon, #D9F43D) 28%, transparent);
+  background: color-mix(in srgb, var(--site-color-lemon, #D9F43D) 3.5%, transparent);
 }
 
 .contact-detail-value.is-placeholder-value {
@@ -168,7 +168,7 @@
   min-height: 46px;
   border: 1px solid rgba(255, 255, 255, .18);
   border-radius: 6px;
-  background: #101511;
+  background: var(--site-color-forest, #101511);
   color: #fff;
   font: inherit;
   font-size: 14px;
@@ -185,7 +185,7 @@
 }
 
 .contact-form select option {
-  background: #101511;
+  background: var(--site-color-forest, #101511);
   color: #fff;
 }
 
@@ -197,8 +197,8 @@
 .contact-form input:focus,
 .contact-form select:focus,
 .contact-form textarea:focus {
-  border-color: #d9f43d;
-  outline: 2px solid rgba(217, 244, 61, .2);
+  border-color: var(--site-color-lemon, #d9f43d);
+  outline: 2px solid color-mix(in srgb, var(--site-color-lemon, #D9F43D) 20%, transparent);
   outline-offset: 1px;
 }
 
@@ -225,8 +225,8 @@
   padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  background: #d9f43d;
-  color: #111;
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
   cursor: pointer;
   font-size: 13px;
   font-weight: 850;
@@ -247,7 +247,7 @@
 .contact-status {
   min-height: 20px;
   margin: 0;
-  color: #d9f43d;
+  color: var(--site-color-lemon, #d9f43d);
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -277,7 +277,7 @@
   padding: clamp(24px, 6vw, 64px);
   display: grid;
   place-items: center;
-  background: #101511;
+  background: var(--site-color-forest, #101511);
   color: #fff;
   text-align: center;
 }
@@ -293,8 +293,8 @@
   width: 64px;
   height: 64px;
   margin: 0 auto 28px;
-  border: 1px solid var(--accent, #d9f43d);
-  color: var(--accent, #d9f43d);
+  border: 1px solid var(--accent, var(--site-color-lemon, #d9f43d));
+  color: var(--accent, var(--site-color-lemon, #d9f43d));
   font-size: 34px;
   font-weight: 500;
   line-height: 1;
@@ -332,7 +332,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 22px;
-  border: 1px solid var(--accent, #d9f43d);
+  border: 1px solid var(--accent, var(--site-color-lemon, #d9f43d));
   border-radius: 0;
   text-decoration: none;
   font-size: 14px;
@@ -341,8 +341,8 @@
 }
 
 .contact-success-home {
-  background: var(--accent, #d9f43d);
-  color: #101511;
+  background: var(--accent, var(--site-color-lemon, #d9f43d));
+  color: var(--site-color-forest, #101511);
 }
 
 .contact-success-track {
@@ -366,7 +366,7 @@
   outline-offset: 3px;
 }
 
-body.contact-submission-success > :not(#contactSuccessPanel) {
+body.contact-submission-success > :not(#contactSuccessPanel):not(#contactFeedbackSnackbar) {
   display: none !important;
 }
 
@@ -442,3 +442,61 @@ body.contact-submission-success {
 .contact-detail-item[hidden] {
   display: none !important;
 }
+
+/* Immediate optimistic send feedback with a short Undo window. */
+.contact-feedback-snackbar[hidden] {
+  display: none !important;
+}
+
+.contact-feedback-snackbar {
+  position: fixed;
+  z-index: 120;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(440px, calc(100vw - 28px));
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: #202620;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .28);
+  transform: translate(-50%, calc(100% + 24px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform .2s ease, opacity .2s ease, visibility .2s ease;
+}
+
+.contact-feedback-snackbar.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.contact-feedback-snackbar span {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.contact-feedback-snackbar button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--accent, var(--site-color-lemon, #d9f43d));
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.contact-feedback-snackbar button[hidden] {
+  display: none !important;
+}
+

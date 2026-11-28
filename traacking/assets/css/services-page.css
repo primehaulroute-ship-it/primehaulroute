@@ -13,7 +13,7 @@
 
 .services-kicker {
   margin: 0 0 14px;
-  color: #d9f43d;
+  color: var(--site-color-lemon, #d9f43d);
   font-size: 11px;
   font-weight: 850;
   letter-spacing: .16em;
@@ -59,11 +59,11 @@
 
 
 .service-card:focus-within {
-  border-color: rgba(217, 244, 61, .7);
+  border-color: color-mix(in srgb, var(--site-color-lemon, #D9F43D) 70%, transparent);
   transform: translateY(-3px);
 }
 @media (hover: hover) and (pointer: fine) {.service-card:hover {
-  border-color: rgba(217, 244, 61, .7);
+  border-color: color-mix(in srgb, var(--site-color-lemon, #D9F43D) 70%, transparent);
   transform: translateY(-3px);
 }}
 
@@ -71,7 +71,7 @@
 .service-number {
   display: block;
   margin-bottom: clamp(16px, 2vw, 24px);
-  color: #d9f43d;
+  color: var(--site-color-lemon, #d9f43d);
   font-size: 12px;
   font-weight: 850;
   letter-spacing: .12em;
@@ -99,7 +99,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #d9f43d;
+  color: var(--site-color-lemon, #d9f43d);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .12em;
@@ -135,14 +135,14 @@
   margin-top: clamp(48px, 7vw, 80px);
   padding: clamp(30px, 5vw, 54px);
   border-radius: 8px;
-  background: #d9f43d;
-  color: #111;
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
 }
 
 
 .services-cta .services-kicker {
   margin-bottom: 12px;
-  color: #3f4800;
+  color: var(--site-color-olive, #3f4800);
 }
 
 
@@ -159,9 +159,9 @@
   min-height: 44px;
   align-items: center;
   padding: 0 20px;
-  border: 1px solid #111;
+  border: 1px solid var(--site-color-black, #111111);
   border-radius: 999px;
-  color: #111;
+  color: var(--site-color-black, #111111);
   font-size: 13px;
   font-weight: 850;
   text-decoration: none;

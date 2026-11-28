@@ -163,6 +163,10 @@
     return patch("/private/smtp", values);
   }
 
+  async function sendSmtpTestEmail() {
+    return post("/private/smtp/test");
+  }
+
   async function loadDashboardSetup() {
     return get("/dashboard/setup");
   }
@@ -413,6 +417,7 @@
     savePrivateSettings,
     loadSmtpSettings,
     saveSmtpSettings,
+    sendSmtpTestEmail,
     loadDocument,
     saveDocument,
     migrateLegacyPreferenceLogo,

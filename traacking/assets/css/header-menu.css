@@ -67,7 +67,7 @@ body.menu-open {
     max-height: 0;
     padding: 0 clamp(16px, 4vw, 28px);
     overflow: hidden;
-    background: #101511;
+    background: var(--site-color-forest, #101511);
     border-bottom: 1px solid transparent;
     opacity: 0;
     pointer-events: none;

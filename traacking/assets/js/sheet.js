@@ -239,7 +239,16 @@
       sheetImage.dataset.request = String(imageRequest);
       imageFrame?.classList.add("loading");
       sheetImage.setAttribute("aria-busy", "true");
-      sheetImage.src = imageImages[currentImage];
+      const imageUrl = imageImages[currentImage];
+      const cache = window.DeliveryApp?.imageCache;
+      Promise.resolve(typeof cache?.resolve === "function" ? cache.resolve(imageUrl) : imageUrl)
+        .then((resolvedUrl) => {
+          if (request !== imageRequest || !resolvedUrl) return;
+          sheetImage.src = resolvedUrl;
+        })
+        .catch(() => {
+          if (request === imageRequest) sheetImage.src = imageUrl;
+        });
       [...imageDots.children].forEach((dot, dotIndex) => dot.classList.toggle("active", dotIndex === currentImage));
     }
 

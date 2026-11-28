@@ -7,6 +7,20 @@ const INITIAL_SETUP_DEFAULTS = Object.freeze({
 });
 const SETTINGS_CACHE_TTL = 15_000;
 const ASSET_CACHE_TTL = 5_000;
+export const DEFAULT_APPEARANCE_COLORS = Object.freeze({
+  lemon: "#D9F43D",
+  olive: "#3F4800",
+  black: "#111111",
+  forest: "#101511"
+});
+
+export function normalizeAppearanceColors(value = {}) {
+  const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  return Object.fromEntries(Object.entries(DEFAULT_APPEARANCE_COLORS).map(([key, fallback]) => {
+    const candidate = String(source[key] || "").trim();
+    return [key, /^#[0-9a-fA-F]{6}$/.test(candidate) ? candidate.toUpperCase() : fallback];
+  }));
+}
 const ASSET_KEYS = new Set([
   "logo", "ogImage", "siteIcon", "homeHero", "airFreightService",
   "trackTraceBackground", "oceanFreight", "roadFreight",
@@ -48,6 +62,8 @@ export async function loadPublicSiteSettings(env, { force = false } = {}) {
       siteTitle: setupComplete ? String(stored.siteTitle || INITIAL_SETUP_DEFAULTS.siteTitle).trim() : INITIAL_SETUP_DEFAULTS.siteTitle,
       siteBranding: setupComplete ? String(stored.siteBranding || INITIAL_SETUP_DEFAULTS.siteBranding).trim() : INITIAL_SETUP_DEFAULTS.siteBranding,
       siteDescription: String(stored.siteDescription || "").trim(),
+      appearanceMode: stored.appearanceMode === "light" ? "light" : "dark",
+      appearanceColors: normalizeAppearanceColors(stored.appearanceColors),
       preferredLanguage: String(stored.preferredLanguage || "en").trim(),
       contactEmail: String(stored.contactEmail || "").trim(),
       contactPhone: String(stored.contactPhone || "").trim(),

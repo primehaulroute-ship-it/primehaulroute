@@ -11,7 +11,7 @@
   align-items: center;
   gap: 24px;
   padding: 24px max(var(--page-gutter), calc((100% - var(--content-width)) / 2));
-  background: #101511;
+  background: var(--site-color-forest, #101511);
   box-shadow: 0 -14px 34px rgba(0, 0, 0, .28), 0 -30px 60px rgba(0, 0, 0, .14);
   color: rgba(255, 255, 255, .62);
   font-size: 12px;
@@ -52,8 +52,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #d9f43d;
-  color: #111;
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
   font-size: 18px;
   font-weight: 900;
 }
@@ -85,7 +85,7 @@
 
 
 @media (hover: hover) and (pointer: fine) {.site-footer a:hover {
-  color: #d9f43d;
+  color: var(--site-color-lemon, #d9f43d);
 }}
 
 

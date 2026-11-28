@@ -55,6 +55,7 @@ function getDefaultSettings() {
     siteTitle: DEFAULT_SITE_TITLE,
     siteBranding: DEFAULT_SITE_BRANDING,
     siteDescription: "",
+    appearanceMode: "dark",
     preferredLanguage: "en",
     contactEmail: "",
     contactPhone: "",
@@ -122,6 +123,9 @@ export async function onRequest(context) {
         element.setAttribute("data-site-title", siteTitle);
         element.setAttribute("data-site-branding", siteBranding);
         element.setAttribute("data-site-description", siteDescription);
+        element.setAttribute("data-site-appearance-mode", settings.appearanceMode === "light" ? "light" : "dark");
+        const palette = settings.appearanceColors || {};
+        const paletteStyle = `--site-color-lemon:${palette.lemon || "#D9F43D"};--site-color-olive:${palette.olive || "#3F4800"};--site-color-black:${palette.black || "#111111"};--site-color-forest:${palette.forest || "#101511"};`;
         element.setAttribute("data-site-contact-email", settings.contactEmail || "");
         element.setAttribute("data-site-contact-phone", settings.contactPhone || "");
         element.setAttribute("data-site-scripts", settings.scripts || "");
@@ -131,7 +135,7 @@ export async function onRequest(context) {
         element.setAttribute("data-site-home-hero", homeHeroUrl);
         element.setAttribute("data-site-track-trace-background", trackTraceBackgroundUrl);
         const existingStyle = String(element.getAttribute("style") || "").trim().replace(/;?$/, ";");
-        element.setAttribute("style", `${existingStyle}--site-home-hero-image:url(${JSON.stringify(homeHeroUrl)});--site-track-trace-background-image:url(${JSON.stringify(trackTraceBackgroundUrl)});`);
+        element.setAttribute("style", `${existingStyle}${paletteStyle}--site-home-hero-image:url(${JSON.stringify(homeHeroUrl)});--site-track-trace-background-image:url(${JSON.stringify(trackTraceBackgroundUrl)});`);
       }
     })
     // Render the complete loader identity server-side. The browser never has to

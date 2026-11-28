@@ -1,6 +1,6 @@
 :root {
-  --lime: #d9f43d;
-  --black: #111;
+  --lime: var(--site-color-lemon, #d9f43d);
+  --black: var(--site-color-black, #111111);
   --white: #f7f7f4;
   --gray: #686866;
   --line: #d7d7d2;
@@ -185,7 +185,7 @@ body {
   z-index: 36;
   width: min(360px, calc(100vw - 40px));
   padding: 18px 20px;
-  border: 1px solid rgba(17, 17, 17, .14);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 14%, transparent);
   border-radius: 14px;
   background: rgba(248, 248, 245, .97);
   color: #171717;
@@ -267,9 +267,9 @@ body.route-error-active .current-location-snackbar {
   width: 44px;
   height: 44px;
   transform: translate(-50%, -50%);
-  border: 4px solid rgba(17, 17, 17, .14);
-  border-top-color: #d9f43d;
-  border-right-color: #111;
+  border: 4px solid color-mix(in srgb, var(--site-color-black, #111111) 14%, transparent);
+  border-top-color: var(--site-color-lemon, #d9f43d);
+  border-right-color: var(--site-color-black, #111111);
   border-radius: 50%;
   background: rgba(255, 255, 255, .78);
   box-shadow: 0 5px 20px rgba(0, 0, 0, .12);
@@ -291,7 +291,7 @@ body.route-error-active .current-location-snackbar {
   height: 44px;
   padding: 0 16px;
   transform: translateX(-50%);
-  border: 1px solid rgba(17, 17, 17, .1);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 10%, transparent);
   border-radius: 999px;
   background: rgba(250, 250, 248, .94);
   box-shadow: 0 5px 18px rgba(0, 0, 0, .14);
@@ -314,7 +314,7 @@ body.route-error-active .current-location-snackbar {
 .current-location-badge strong {
   display: block;
   margin-top: 3px;
-  color: #111;
+  color: var(--site-color-black, #111111);
   font-size: 11px;
   line-height: 1.1;
   text-align: center;
@@ -337,9 +337,9 @@ body.route-error-active .current-location-snackbar {
 
 .current-location-pulse {
   inset: 1px;
-  border: 2px solid rgba(17, 17, 17, .9);
-  background: rgba(17, 17, 17, .24);
-  box-shadow: 0 0 0 5px rgba(17, 17, 17, .18);
+  border: 2px solid color-mix(in srgb, var(--site-color-black, #111111) 90%, transparent);
+  background: color-mix(in srgb, var(--site-color-black, #111111) 24%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--site-color-black, #111111) 18%, transparent);
   animation: current-location-pulse 1.8s ease-out infinite;
 }
 
@@ -365,7 +365,7 @@ body.route-error-active .current-location-snackbar {
   width: 16px;
   height: 16px;
   border: 4px solid var(--lime);
-  background: #111;
+  background: var(--site-color-black, #111111);
   box-shadow: 0 2px 7px rgba(0, 0, 0, .3);
 }
 
@@ -378,7 +378,7 @@ body.route-error-active .current-location-snackbar {
 .current-location-tooltip {
   border: 0!important;
   border-radius: 4px!important;
-  background: #111!important;
+  background: var(--site-color-black, #111111)!important;
   color: #fff!important;
   font-size: 11px;
   font-weight: 700;
@@ -387,7 +387,7 @@ body.route-error-active .current-location-snackbar {
 
 
 .current-location-tooltip::before {
-  border-top-color: #111!important;
+  border-top-color: var(--site-color-black, #111111)!important;
 }
 
 
@@ -506,9 +506,9 @@ body.route-error-active .current-location-snackbar {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: rgba(217, 244, 61, .28);
-  border: 4px solid rgba(217, 244, 61, .9);
-  box-shadow: 0 0 0 7px rgba(217, 244, 61, .12);
+  background: color-mix(in srgb, var(--site-color-lemon, #D9F43D) 28%, transparent);
+  border: 4px solid color-mix(in srgb, var(--site-color-lemon, #D9F43D) 90%, transparent);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--site-color-lemon, #D9F43D) 12%, transparent);
   pointer-events: none;
 }
 
@@ -538,7 +538,7 @@ body.route-error-active .current-location-snackbar {
   margin: 6.5px;
   border: 2px solid;
   border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(217, 244, 61, .2), 0 2px 5px rgba(0, 0, 0, .25);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--site-color-lemon, #D9F43D) 20%, transparent), 0 2px 5px rgba(0, 0, 0, .25);
 }
 
 
@@ -1655,7 +1655,7 @@ body.sidebar-resizing,
 
 .save-current-location-button:focus-visible,
 .current-location-modal button:focus-visible {
-  outline: 2px solid #d9f43d;
+  outline: 2px solid var(--site-color-lemon, #d9f43d);
   outline-offset: 3px;
 }
 
@@ -1696,7 +1696,7 @@ body.sidebar-resizing,
   max-height: min(720px, calc(100dvh - 40px));
   overflow: auto;
   padding: 24px;
-  border: 1px solid rgba(17, 17, 17, .08);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 8%, transparent);
   border-radius: 20px;
   background: #f8f8f5;
   color: #171b18;
@@ -1713,7 +1713,7 @@ body.sidebar-resizing,
 
 .current-location-modal-header {
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(17, 17, 17, .1);
+  border-bottom: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 10%, transparent);
 }
 
 
@@ -1747,7 +1747,7 @@ body.sidebar-resizing,
   min-width: 0;
   min-height: 44px;
   box-sizing: border-box;
-  border: 1px solid rgba(17, 17, 17, .12);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 12%, transparent);
   border-radius: 10px;
   background: #fff;
   transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
@@ -1770,14 +1770,14 @@ body.sidebar-resizing,
 
 
 @media (hover: hover) and (pointer: fine) {.current-location-start-location:hover, .current-location-start-status:hover {
-  border-color: rgba(17, 17, 17, .18);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 18%, transparent);
 }}
 
 
 .current-location-start-location:focus-within,
 .current-location-start-status:focus-within {
-  border-color: rgba(17, 17, 17, .24);
-  box-shadow: 0 0 0 3px rgba(17, 17, 17, .04);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 24%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--site-color-black, #111111) 4%, transparent);
 }
 
 
@@ -1840,7 +1840,7 @@ body.sidebar-resizing,
   min-height: 44px;
   padding: 0;
   box-sizing: border-box;
-  border: 1px solid rgba(17, 17, 17, .12);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 12%, transparent);
   border-radius: 10px;
   background: #fff;
   color: #171b18;
@@ -1858,15 +1858,15 @@ body.sidebar-resizing,
 
 
 @media (hover: hover) and (pointer: fine) {.current-location-reset-start:hover {
-  border-color: rgba(17, 17, 17, .22);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 22%, transparent);
   background: #f7f7f5;
 }}
 
 
 .current-location-reset-start:focus-visible {
   outline: none;
-  border-color: rgba(17, 17, 17, .28);
-  box-shadow: 0 0 0 3px rgba(17, 17, 17, .05);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 28%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--site-color-black, #111111) 5%, transparent);
 }
 
 
@@ -1874,7 +1874,7 @@ body.sidebar-resizing,
   cursor: not-allowed;
   opacity: .45;
   background: #f5f5f3;
-  border-color: rgba(17, 17, 17, .08);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 8%, transparent);
   color: #9a9a96;
   pointer-events: none;
 }
@@ -1992,7 +1992,7 @@ body.sidebar-resizing,
   width: 100%;
   min-height: 42px;
   padding: 0 12px;
-  border: 1px solid rgba(17, 17, 17, .14);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 14%, transparent);
   border-radius: 10px;
   background: #fff;
   color: #171b18;
@@ -2003,7 +2003,7 @@ body.sidebar-resizing,
 
 #currentLocationStatusSelect:focus {
   outline: none;
-  border-color: rgba(17, 17, 17, .24);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 24%, transparent);
   box-shadow: none;
 }
 
@@ -2102,7 +2102,7 @@ body.sidebar-resizing,
   justify-content: space-between;
   gap: 12px;
   padding: 12px 13px;
-  border: 1px solid rgba(17, 17, 17, .09);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 9%, transparent);
   border-radius: 12px;
   background: #fff;
   cursor: pointer;
@@ -2200,7 +2200,7 @@ body.sidebar-resizing,
   min-width: 0;
   min-height: 44px;
   box-sizing: border-box;
-  border: 1px solid rgba(17, 17, 17, .12);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 12%, transparent);
   border-radius: 10px;
   background: #fff;
 }
@@ -2237,7 +2237,7 @@ body.sidebar-resizing,
 
 
 @media (hover: hover) and (pointer: fine) {.current-location-end-location:hover, .current-location-end-status:hover {
-  border-color: rgba(17, 17, 17, .18);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 18%, transparent);
 }}
 
 
@@ -2306,7 +2306,7 @@ body.sidebar-resizing,
   width: 100%;
   min-height: 42px;
   padding: 0 12px;
-  border: 1px solid rgba(17, 17, 17, .14);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 14%, transparent);
   border-radius: 10px;
   background: #fff;
   color: #171b18;
@@ -2318,7 +2318,7 @@ body.sidebar-resizing,
 .current-location-end-row select:focus,
 .current-location-timer-row input:focus {
   outline: none;
-  border-color: rgba(17, 17, 17, .24);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 24%, transparent);
 }
 
 
@@ -2367,7 +2367,7 @@ body.sidebar-resizing,
   gap: 10px;
   max-width: calc(100% - 32px);
   padding: 9px 10px 9px 12px;
-  border: 1px solid rgba(17,17,17,.1);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 10%, transparent);
   border-radius: 12px;
   background: rgba(248,248,245,.96);
   box-shadow: 0 12px 34px rgba(0,0,0,.14);
@@ -2503,7 +2503,7 @@ body.endpoint-marker-pick-mode .current-location-marker:active {
   width: min(100%, 430px);
   max-height: none;
   padding: 16px 18px;
-  border: 1px solid rgba(17, 17, 17, .08);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 8%, transparent);
   border-radius: 16px;
   background: rgba(255, 255, 255, .98);
   box-shadow: 0 18px 48px rgba(0, 0, 0, .18);
@@ -2546,7 +2546,7 @@ body.endpoint-marker-pick-mode .current-location-marker:active {
 .current-location-modal.is-minimized #cancelCurrentLocationButton {
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid rgba(17, 17, 17, .08);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 8%, transparent);
   border-radius: 10px;
   background: #eeeeea;
   color: #171b18;
@@ -2561,7 +2561,7 @@ body.endpoint-marker-pick-mode .current-location-marker:active {
 
 @media (hover: hover) and (pointer: fine) {.current-location-modal.is-minimized #cancelCurrentLocationButton:hover {
   background: #e6e6e1;
-  border-color: rgba(17, 17, 17, .12);
+  border-color: color-mix(in srgb, var(--site-color-black, #111111) 12%, transparent);
 }}
 
 
@@ -2573,7 +2573,7 @@ body.endpoint-marker-pick-mode .current-location-marker:active {
 
 
 .current-location-modal.is-minimized #cancelCurrentLocationButton:focus-visible {
-  outline: 2px solid #d9f43d;
+  outline: 2px solid var(--site-color-lemon, #d9f43d);
   outline-offset: 2px;
 }
 
@@ -2610,7 +2610,7 @@ body.endpoint-marker-pick-mode .current-location-marker:active {
   min-height: 42px;
   max-width: min(92vw, 440px);
   padding: 0 16px;
-  border: 1px solid rgba(17, 17, 17, .08);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 8%, transparent);
   border-radius: 12px;
   background: rgba(24, 29, 25, .97);
   color: #fff;
@@ -2755,7 +2755,7 @@ body.endpoint-marker-pick-mode .current-location-marker:active {
 .current-location-modal.is-minimized #cancelCurrentLocationButton {
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid rgba(17, 17, 17, .08);
+  border: 1px solid color-mix(in srgb, var(--site-color-black, #111111) 8%, transparent);
   border-radius: 10px;
   background: #ededeb;
   color: #171b18;

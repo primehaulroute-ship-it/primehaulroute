@@ -483,8 +483,10 @@ body {
 
 .dashboard-undo-snackbar.is-complete .dashboard-undo-countdown,
 .dashboard-undo-snackbar.is-complete #dashboardUndoButton,
+.dashboard-undo-snackbar.is-complete #dashboardEmailUndoButton,
 .dashboard-undo-snackbar:not(.is-visible) .dashboard-undo-countdown,
-.dashboard-undo-snackbar:not(.is-visible) #dashboardUndoButton {
+.dashboard-undo-snackbar:not(.is-visible) #dashboardUndoButton,
+.dashboard-undo-snackbar:not(.is-visible) #dashboardEmailUndoButton {
   display: none;
 }
 
@@ -1056,11 +1058,6 @@ body {
   white-space: nowrap;
 }
 
-/* Match the shipment image-clear control to the form's clipboard and date/time buttons. */
-.shipment-images-upload > .logo-upload-clear {
-  z-index: 1;
-}
-
 
 .created-tab-form .shipment-images-upload input {
   position: absolute;
@@ -1177,7 +1174,7 @@ body {
 
 .shipment-image-preview-remove {
   position: absolute;
-  z-index: 5;
+  z-index: 1;
   top: 10px;
   right: 10px;
   display: grid;
@@ -1236,7 +1233,6 @@ body {
 .logo-upload-clear {
   display: none;
   position: absolute;
-  z-index: 3;
   top: 50%;
   right: 6px;
   transform: translateY(-50%);
@@ -1996,17 +1992,19 @@ body {
 
 
 .address-input-control > input.shipment-address-field {
-  padding-right: 52px;
+  /* 4px gap + 28px clipboard control + 8px right inset. */
+  padding-right: 40px;
 }
 
 
 .address-paste-button {
   position: absolute;
   top: 50%;
-  right: 4px;
+  right: 8px;
   z-index: 1;
   display: grid;
-  width: 32px;
+  box-sizing: border-box;
+  width: 28px;
   height: 32px;
   padding: 0;
   place-items: center;
@@ -2018,19 +2016,8 @@ body {
   cursor: pointer;
 }
 
-/* Keep the 32px touch target, but pull the visible hover fill 4px in from the left. */
-.address-paste-button::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 0 4px;
-  border-radius: 7px;
-  background: transparent;
-  pointer-events: none;
-}
 
 .address-paste-button svg {
-  position: relative;
-  z-index: 1;
   width: 18px;
   height: 18px;
 }
@@ -2043,7 +2030,7 @@ body {
 
 
 @media (hover: hover) and (pointer: fine) {
-  .address-paste-button:hover::before {
+  .address-paste-button:hover {
     background: rgba(17, 17, 17, .07);
   }
 }
@@ -2089,18 +2076,29 @@ body {
   position: absolute;
   top: 50%;
   right: 7px;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 4px;
   transform: translateY(-50%);
 }
 
+.datetime-picker-action {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 43px;
+  width: 43px;
+  height: 29px;
+  isolation: isolate;
+}
+
 .datetime-picker-button {
   position: relative;
-  z-index: 1;
-  min-width: 43px;
-  height: 29px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
   padding: 0 7px;
   border: 1px solid rgba(17, 17, 17, .18);
   border-radius: 7px;
@@ -2110,23 +2108,41 @@ body {
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
-  cursor: pointer;
+  pointer-events: none;
+  user-select: none;
 }
 
-.datetime-picker-button:focus-visible {
+.datetime-picker-action:focus-within .datetime-picker-button {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
-.native-datetime-picker {
+/* The native input covers the visible chip but is transparent. Tapping the
+   input itself invokes the platform picker, including iOS's focus-based UI. */
+.datetime-picker-action > input.native-datetime-picker {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
+  margin: 0;
   padding: 0;
   border: 0;
-  opacity: 0;
-  pointer-events: none;
+  border-radius: 7px;
+  opacity: .001;
   overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4343,29 +4359,23 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   }
 }
 
-/* Keep the native date/time inputs available to showPicker(), but clipped to a
-   one-pixel box. The general .created-tab-form input rule otherwise expands
-   these visually hidden controls to the full field width and creates mobile
-   horizontal scrolling in both New Shipment and Edit Shipment. */
-.created-tab-form .datetime-input-control > input.native-datetime-picker {
+/* Native date/time controls are deliberately full-size hit targets layered
+   over their visible chips. Do not clip, hide, or disable pointer events here:
+   iOS opens its picker from direct focus/touch on these inputs. */
+.created-tab-form .datetime-input-control .datetime-picker-action > input.native-datetime-picker {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  min-width: 1px;
-  max-width: 1px;
-  height: 1px;
-  min-height: 1px;
-  max-height: 1px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  opacity: 0;
-  pointer-events: none;
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
+  clip: auto;
+  clip-path: none;
+  opacity: .001;
+  pointer-events: auto;
+  white-space: normal;
 }
 
 /* Restore-default controls are plain text actions below the Current preview, not overlay X buttons. */
@@ -4411,6 +4421,7 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   .dashboard-selection-snackbar,
   .dashboard-save-snackbar,
   .dashboard-undo-snackbar,
+  .dashboard-email-undo-snackbar,
   .dashboard-notice-snackbar {
     left: calc((100vw + var(--dashboard-snackbar-sidebar-width)) / 2);
     width: min(440px, calc(100vw - var(--dashboard-snackbar-sidebar-width) - 24px));
@@ -5390,7 +5401,27 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
 }
 
 .smtp-settings-form-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   padding-top: 12px;
+}
+
+.smtp-settings-form-actions > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.smtp-settings-form-actions > .smtp-test-button {
+  border-color: var(--dashboard-ink);
+  background: transparent;
+  color: var(--dashboard-ink);
+}
+
+.smtp-settings-form-actions > .smtp-test-button.is-loading::before {
+  border-color: rgba(17, 17, 17, .24);
+  border-top-color: var(--dashboard-ink);
 }
 
 
@@ -5399,6 +5430,9 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
     align-items: flex-start;
   }
   .smtp-settings-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .smtp-settings-form-actions {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -5863,4 +5897,466 @@ body.dashboard-setup-verification-failed .system-access-tabs {
 .dashboard-page button.preferences-advanced-card,
 .dashboard-page .preferences-advanced-card-copy {
   text-align: left;
+}
+
+/* Appearance settings use the same field shimmer as Preferences while the
+   saved Firestore values are loading. Keep the full card geometry visible so
+   the tab does not jump when the real controls arrive. */
+.appearance-settings-panel.is-loading {
+  pointer-events: none;
+}
+
+.dashboard-workspace-brand h2.is-loading {
+  width: 126px;
+  min-height: 25px;
+  overflow: hidden;
+  color: transparent !important;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .06), rgba(17, 17, 17, .14), rgba(17, 17, 17, .06));
+  background-size: 200% 100%;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+}
+
+.appearance-settings-panel.is-loading .appearance-mode-options legend,
+.appearance-settings-panel.is-loading .appearance-colors-section-header h4,
+.appearance-settings-panel.is-loading .appearance-color-card-copy strong {
+  color: transparent !important;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .06), rgba(17, 17, 17, .14), rgba(17, 17, 17, .06));
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+}
+
+.appearance-settings-panel.is-loading .appearance-mode-options legend {
+  width: 84px;
+  height: 13px;
+  margin-bottom: 10px;
+}
+
+.appearance-settings-panel.is-loading .appearance-mode-card {
+  border-color: transparent;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .06), rgba(17, 17, 17, .12), rgba(17, 17, 17, .06));
+  background-size: 200% 100%;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+  box-shadow: none;
+}
+
+.appearance-settings-panel.is-loading .appearance-mode-preview,
+.appearance-settings-panel.is-loading .appearance-mode-option-copy {
+  visibility: hidden;
+}
+
+.appearance-settings-panel.is-loading .appearance-colors-section-header h4 {
+  width: 106px;
+  height: 17px;
+}
+
+.appearance-settings-panel.is-loading .appearance-colors-reset {
+  color: transparent;
+  border-color: transparent;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .06), rgba(17, 17, 17, .12), rgba(17, 17, 17, .06));
+  background-size: 200% 100%;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+}
+
+.appearance-settings-panel.is-loading .appearance-color-card {
+  border-color: transparent;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .06), rgba(17, 17, 17, .12), rgba(17, 17, 17, .06));
+  background-size: 200% 100%;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+  box-shadow: none;
+}
+
+.appearance-settings-panel.is-loading .appearance-color-card-copy strong {
+  display: block;
+  width: 72%;
+  height: 13px;
+}
+
+.appearance-settings-panel.is-loading .appearance-color-picker {
+  border-color: transparent;
+  background: rgba(17, 17, 17, .07);
+  animation: none;
+}
+
+.appearance-settings-panel.is-loading .appearance-color-swatch {
+  visibility: hidden;
+}
+
+.appearance-settings-panel.is-loading .appearance-color-hex-label {
+  color: transparent;
+}
+
+.appearance-settings-panel.is-loading .appearance-color-hex-label input {
+  color: transparent;
+  border-color: transparent;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .06), rgba(17, 17, 17, .12), rgba(17, 17, 17, .06));
+  background-size: 200% 100%;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+}
+
+.appearance-settings-panel.is-loading .appearance-sticky-actions {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-workspace-brand h2.is-loading,
+  .appearance-settings-panel.is-loading .appearance-mode-options legend,
+  .appearance-settings-panel.is-loading .appearance-mode-card,
+  .appearance-settings-panel.is-loading .appearance-colors-section-header h4,
+  .appearance-settings-panel.is-loading .appearance-colors-reset,
+  .appearance-settings-panel.is-loading .appearance-color-card,
+  .appearance-settings-panel.is-loading .appearance-color-card-copy strong,
+  .appearance-settings-panel.is-loading .appearance-color-hex-label input {
+    animation: none;
+  }
+}
+
+/* Public website appearance selector. Dashboard color styling stays unchanged. */
+.appearance-settings-content {
+  width: min(100%, 820px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 34px) 0 36px;
+}
+
+.appearance-mode-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.appearance-mode-options legend {
+  margin: 0 0 10px;
+  padding: 0;
+  color: var(--dashboard-ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.appearance-mode-option {
+  position: relative;
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.appearance-mode-option > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.appearance-mode-card {
+  display: flex;
+  min-width: 0;
+  min-height: 88px;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+  border: 1px solid rgba(17, 17, 17, .14);
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.appearance-mode-option > input:checked + .appearance-mode-card {
+  border-color: #171e19;
+  box-shadow: inset 0 0 0 1px #171e19, 0 5px 16px rgba(17, 17, 17, .06);
+}
+
+.appearance-mode-option > input:focus-visible + .appearance-mode-card {
+  outline: 3px solid rgba(217, 244, 61, .7);
+  outline-offset: 3px;
+}
+
+.appearance-mode-preview {
+  display: flex;
+  width: 72px;
+  height: 54px;
+  flex: 0 0 72px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid rgba(17, 17, 17, .14);
+  border-radius: 8px;
+}
+
+.appearance-mode-preview span {
+  display: block;
+  height: 5px;
+  border-radius: 99px;
+}
+
+.appearance-mode-preview span:first-child { width: 48%; }
+.appearance-mode-preview span:nth-child(2) { width: 80%; }
+.appearance-mode-preview span:last-child { width: 62%; }
+.appearance-mode-preview-dark { background: var(--appearance-preview-forest, #101511); }
+.appearance-mode-preview-dark span { background: var(--appearance-preview-lemon, #d9f43d); }
+.appearance-mode-preview-dark span:nth-child(2) { background: rgba(255,255,255,.75); }
+.appearance-mode-preview-dark span:last-child { background: rgba(255,255,255,.38); }
+.appearance-mode-preview-light { background: #f4f6f0; }
+.appearance-mode-preview-light span { background: var(--appearance-preview-olive, #3f4800); }
+.appearance-mode-preview-light span:nth-child(2) { background: var(--appearance-preview-black, #111111); }
+.appearance-mode-preview-light span:last-child { background: #8c968b; }
+
+.appearance-mode-option-copy {
+  display: block;
+  min-width: 0;
+}
+
+.appearance-mode-option-copy strong {
+  color: var(--dashboard-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Keep the Appearance save action fixed to the bottom edge of its tab scroll area,
+   matching the sticky action bars used by Preferences and other dashboard tabs. */
+.appearance-sticky-actions {
+  z-index: 3;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+.appearance-sticky-actions-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.appearance-sticky-actions-row .preferences-save-button {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.appearance-settings-message {
+  min-width: 0;
+  margin: 0;
+  color: var(--dashboard-muted, #707782);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.appearance-settings-message:empty { display: none; }
+
+/* Color editor uses a real button for the swatch and a clipped native input
+   only as the platform color-dialog source. This avoids mobile browsers painting
+   their native "Choose" label over the visible swatch. */
+.appearance-colors-section {
+  min-width: 0;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(17, 17, 17, .10);
+}
+
+.appearance-colors-section-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.appearance-colors-section-header h4 {
+  min-width: 0;
+  margin: 0;
+  color: var(--dashboard-ink);
+  font-size: 16px;
+  font-weight: 780;
+  letter-spacing: -.03em;
+}
+
+.appearance-colors-reset {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid rgba(17, 17, 17, .14);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--dashboard-ink);
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.appearance-colors-reset:hover { border-color: var(--dashboard-accent); }
+.appearance-colors-reset:disabled { cursor: wait; opacity: .58; }
+
+.appearance-colors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.appearance-color-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(17, 17, 17, .10);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #fff 0%, #fafbf8 100%);
+  box-shadow: 0 4px 16px rgba(17, 17, 17, .035);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.appearance-color-card:focus-within {
+  border-color: rgba(17, 17, 17, .32);
+  box-shadow: 0 7px 20px rgba(17, 17, 17, .07);
+}
+
+.appearance-color-card-copy {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.appearance-color-card-copy strong {
+  color: var(--dashboard-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.appearance-color-picker {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 17, .14);
+  border-radius: 12px;
+  background: #f1f2ee;
+  color: inherit;
+  font: inherit;
+  line-height: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.appearance-color-picker:hover { border-color: rgba(17, 17, 17, .34); }
+.appearance-color-picker:active .appearance-color-swatch { transform: scale(.94); }
+.appearance-color-picker:focus-visible {
+  outline: 3px solid rgba(217, 244, 61, .78);
+  outline-offset: 3px;
+}
+.appearance-color-picker:disabled { cursor: wait; opacity: .58; }
+
+.appearance-color-swatch {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(17, 17, 17, .2);
+  border-radius: 9px;
+  background: var(--swatch-color, #d9f43d);
+  pointer-events: none;
+  transition: transform .12s ease, background-color .12s ease;
+}
+
+.appearance-native-color-input {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 1px !important;
+  min-height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.appearance-color-hex-label {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--dashboard-muted, #707782);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.appearance-color-hex-label input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(17, 17, 17, .13);
+  border-radius: 8px;
+  outline: 0;
+  background: #fff;
+  color: var(--dashboard-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.appearance-color-hex-label input:focus {
+  border-color: var(--dashboard-ink);
+  box-shadow: 0 0 0 3px rgba(217, 244, 61, .22);
+}
+
+.appearance-color-hex-label input[aria-invalid="true"] { border-color: #b42318; }
+
+@media (max-width: 680px) {
+  .appearance-settings-content { padding-top: 16px; }
+  .appearance-mode-options,
+  .appearance-colors-grid { grid-template-columns: minmax(0, 1fr); }
+  .appearance-mode-card { min-height: 76px; }
+  .appearance-sticky-actions-row { align-items: stretch; flex-direction: column; }
+  .appearance-sticky-actions-row .preferences-save-button { width: 100%; margin-left: 0; }
+}
+
+@media (max-width: 380px) {
+  .appearance-colors-section-header { align-items: flex-start; }
+  .appearance-colors-reset { min-height: 34px; padding-inline: 9px; }
+  .appearance-color-card { padding: 12px; }
+}
+
+/* Loading skeletons must never retain a selected or focused theme-card state.
+   The real checked state is applied only after saved Appearance preferences load. */
+.appearance-settings-panel.is-loading .appearance-mode-option > input:checked + .appearance-mode-card,
+.appearance-settings-panel.is-loading .appearance-mode-option > input:focus-visible + .appearance-mode-card {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.appearance-settings-panel.is-loading .appearance-mode-option {
+  cursor: progress;
 }

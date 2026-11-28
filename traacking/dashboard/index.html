@@ -10,9 +10,9 @@
     <meta property="og:site_name" content="Traacking"/>
     <meta name="twitter:title" content="Dashboard | Traacking"/>
   <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml" data-site-icon-link=""/>
-<link href="../assets/css/dashboard-page.css?v=20261127-address-and-shipment-remove-fix-v1" rel="stylesheet"/>
- <link rel="stylesheet" href="../assets/css/ui-restrictions.css?v=20261119-header-cta-state-v1">
-  <link href="../assets/css/page-loader.css?v=20261125-flat-v1" rel="stylesheet"/>
+<link href="../assets/css/dashboard-page.css?v=20261128-smtp-test-email-v1" rel="stylesheet"/>
+ <link rel="stylesheet" href="../assets/css/ui-restrictions.css?v=20261127-brand-palette-v1">
+  <link href="../assets/css/page-loader.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
 </head>
  <body class="dashboard-setup-pending" data-loader-context="dashboard">
   <div aria-live="polite" class="page-loader" hidden data-context="dashboard" data-page-loader role="status">
@@ -59,6 +59,62 @@
       </section>
       <section aria-label="Archives" class="dashboard-tab-panel dashboard-data-panel" id="archivesPanel" hidden>
        <div class="dashboard-card-list" id="archivesCardList"></div>
+      </section>
+      <section aria-label="Appearance settings" aria-busy="true" class="dashboard-tab-panel appearance-settings-panel is-loading" id="appearancePanel" hidden>
+       <div class="appearance-settings-content">
+        <fieldset class="appearance-mode-options" id="appearanceModeOptions">
+         <legend>Color theme</legend>
+         <label class="appearance-mode-option">
+          <input name="appearanceMode" type="radio" value="dark"/>
+          <span class="appearance-mode-card">
+           <span aria-hidden="true" class="appearance-mode-preview appearance-mode-preview-dark"><span></span><span></span><span></span></span>
+           <span class="appearance-mode-option-copy"><strong>Dark</strong></span>
+          </span>
+         </label>
+         <label class="appearance-mode-option">
+          <input name="appearanceMode" type="radio" value="light"/>
+          <span class="appearance-mode-card">
+           <span aria-hidden="true" class="appearance-mode-preview appearance-mode-preview-light"><span></span><span></span><span></span></span>
+           <span class="appearance-mode-option-copy"><strong>Light</strong></span>
+          </span>
+         </label>
+        </fieldset>
+        <section aria-labelledby="appearanceColorsHeading" class="appearance-colors-section">
+         <div class="appearance-colors-section-header">
+          <h4 id="appearanceColorsHeading">Theme colors</h4>
+          <button class="appearance-colors-reset" id="appearanceResetColorsButton" type="button">Reset colors</button>
+         </div>
+         <div class="appearance-colors-grid" id="appearanceColorsGrid">
+          <article class="appearance-color-card" data-appearance-color="lemon">
+           <div class="appearance-color-card-copy"><strong>Lemon Green</strong></div>
+           <button aria-label="Choose Lemon Green" class="appearance-color-picker" id="appearanceColorLemonTrigger" type="button"><span class="appearance-color-swatch" id="appearanceColorLemonSwatch" style="--swatch-color:#D9F43D"></span></button><input aria-label="Lemon Green color value" aria-hidden="true" class="appearance-native-color-input" id="appearanceColorLemon" tabindex="-1" type="color" value="#D9F43D"/>
+           <label class="appearance-color-hex-label" for="appearanceColorLemonHex">HEX<input autocomplete="off" autocapitalize="characters" id="appearanceColorLemonHex" maxlength="7" spellcheck="false" type="text" value="#D9F43D"/></label>
+          </article>
+          <article class="appearance-color-card" data-appearance-color="olive">
+           <div class="appearance-color-card-copy"><strong>Olive Green</strong></div>
+           <button aria-label="Choose Olive Green" class="appearance-color-picker" id="appearanceColorOliveTrigger" type="button"><span class="appearance-color-swatch" id="appearanceColorOliveSwatch" style="--swatch-color:#3F4800"></span></button><input aria-label="Olive Green color value" aria-hidden="true" class="appearance-native-color-input" id="appearanceColorOlive" tabindex="-1" type="color" value="#3F4800"/>
+           <label class="appearance-color-hex-label" for="appearanceColorOliveHex">HEX<input autocomplete="off" autocapitalize="characters" id="appearanceColorOliveHex" maxlength="7" spellcheck="false" type="text" value="#3F4800"/></label>
+          </article>
+          <article class="appearance-color-card" data-appearance-color="black">
+           <div class="appearance-color-card-copy"><strong>Black</strong></div>
+           <button aria-label="Choose Black" class="appearance-color-picker" id="appearanceColorBlackTrigger" type="button"><span class="appearance-color-swatch" id="appearanceColorBlackSwatch" style="--swatch-color:#111111"></span></button><input aria-label="Black color value" aria-hidden="true" class="appearance-native-color-input" id="appearanceColorBlack" tabindex="-1" type="color" value="#111111"/>
+           <label class="appearance-color-hex-label" for="appearanceColorBlackHex">HEX<input autocomplete="off" autocapitalize="characters" id="appearanceColorBlackHex" maxlength="7" spellcheck="false" type="text" value="#111111"/></label>
+          </article>
+          <article class="appearance-color-card" data-appearance-color="forest">
+           <div class="appearance-color-card-copy"><strong>Deep Forest Green</strong></div>
+           <button aria-label="Choose Deep Forest Green" class="appearance-color-picker" id="appearanceColorForestTrigger" type="button"><span class="appearance-color-swatch" id="appearanceColorForestSwatch" style="--swatch-color:#101511"></span></button><input aria-label="Deep Forest Green color value" aria-hidden="true" class="appearance-native-color-input" id="appearanceColorForest" tabindex="-1" type="color" value="#101511"/>
+           <label class="appearance-color-hex-label" for="appearanceColorForestHex">HEX<input autocomplete="off" autocapitalize="characters" id="appearanceColorForestHex" maxlength="7" spellcheck="false" type="text" value="#101511"/></label>
+          </article>
+         </div>
+        </section>
+       </div>
+       <footer class="preferences-sticky-actions appearance-sticky-actions">
+        <div aria-hidden="true" class="preferences-actions-divider"></div>
+        <div class="appearance-sticky-actions-row">
+         <p aria-live="polite" class="appearance-settings-message" id="appearanceSettingsMessage" role="status"></p>
+         <button class="preferences-save-button" id="appearanceSaveButton" type="button">Save appearance</button>
+        </div>
+       </footer>
       </section>
       <section aria-label="Set up your site" class="dashboard-tab-panel first-run-setup-panel" hidden id="firstRunSetupPanel">
        <div class="first-run-setup-content">
@@ -352,7 +408,8 @@
         <p aria-live="polite" class="advanced-settings-message smtp-settings-message" id="smtpSettingsMessage" role="status"></p>
         <footer class="preferences-sticky-actions advanced-settings-sticky-actions">
          <div aria-hidden="true" class="preferences-actions-divider"></div>
-         <div class="preferences-action-buttons advanced-settings-form-actions">
+         <div class="preferences-action-buttons advanced-settings-form-actions smtp-settings-form-actions">
+          <button class="preferences-save-button smtp-test-button" disabled id="smtpTestButton" type="button">Send test email</button>
           <button class="preferences-save-button" id="smtpSaveButton" type="button">Save SMTP details</button>
          </div>
         </footer>
@@ -550,8 +607,8 @@
           </div>
          </section>
          <div class="created-tab-form-row">
-          <label for="shipmentDeparture">Departure<span class="datetime-input-control"><input autocomplete="off" class="shipment-datetime-field" id="shipmentDeparture" inputmode="none" maxlength="17" readonly aria-readonly="true" name="departure" pattern="[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9]{1,2}:[0-9]{2} (AM|PM)" required title="Choose a date and time. The date displays as YY-MM-DD and the selected time includes AM or PM." type="text"/><span aria-hidden="true" class="datetime-mask-preview" data-datetime-mask-preview="shipmentDeparture"></span><span class="datetime-picker-actions"><button class="datetime-picker-button" data-datetime-picker="date" data-field="shipmentDeparture" type="button">Date</button><button class="datetime-picker-button" data-datetime-picker="time" data-field="shipmentDeparture" type="button">Time</button></span><input aria-label="Choose departure date" class="native-datetime-picker" data-native-date="shipmentDeparture" type="date" tabindex="-1"/><input aria-label="Choose departure time" class="native-datetime-picker" data-native-time="shipmentDeparture" type="time" tabindex="-1"/></span></label>
-          <label for="shipmentDelivery">Delivery<span class="datetime-input-control"><input autocomplete="off" class="shipment-datetime-field" id="shipmentDelivery" inputmode="none" maxlength="17" readonly aria-readonly="true" name="delivery" pattern="[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9]{1,2}:[0-9]{2} (AM|PM)" required title="Choose a date and time. The date displays as YY-MM-DD and the selected time includes AM or PM." type="text"/><span aria-hidden="true" class="datetime-mask-preview" data-datetime-mask-preview="shipmentDelivery"></span><span class="datetime-picker-actions"><button class="datetime-picker-button" data-datetime-picker="date" data-field="shipmentDelivery" type="button">Date</button><button class="datetime-picker-button" data-datetime-picker="time" data-field="shipmentDelivery" type="button">Time</button></span><input aria-label="Choose delivery date" class="native-datetime-picker" data-native-date="shipmentDelivery" type="date" tabindex="-1"/><input aria-label="Choose delivery time" class="native-datetime-picker" data-native-time="shipmentDelivery" type="time" tabindex="-1"/></span></label>
+          <label for="shipmentDeparture">Departure<span class="datetime-input-control"><input autocomplete="off" class="shipment-datetime-field" id="shipmentDeparture" inputmode="none" maxlength="17" readonly aria-readonly="true" name="departure" pattern="[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9]{1,2}:[0-9]{2} (AM|PM)" required title="Choose a date and time. The date displays as YY-MM-DD and the selected time includes AM or PM." type="text"/><span aria-hidden="true" class="datetime-mask-preview" data-datetime-mask-preview="shipmentDeparture"></span><span class="datetime-picker-actions"><span class="datetime-picker-action"><span aria-hidden="true" class="datetime-picker-button">Date</span><input aria-label="Choose departure date" autocomplete="off" class="native-datetime-picker" data-native-date="shipmentDeparture" type="date"/></span><span class="datetime-picker-action"><span aria-hidden="true" class="datetime-picker-button">Time</span><input aria-label="Choose departure time" autocomplete="off" class="native-datetime-picker" data-native-time="shipmentDeparture" type="time"/></span></span></span></label>
+          <label for="shipmentDelivery">Delivery<span class="datetime-input-control"><input autocomplete="off" class="shipment-datetime-field" id="shipmentDelivery" inputmode="none" maxlength="17" readonly aria-readonly="true" name="delivery" pattern="[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9]{1,2}:[0-9]{2} (AM|PM)" required title="Choose a date and time. The date displays as YY-MM-DD and the selected time includes AM or PM." type="text"/><span aria-hidden="true" class="datetime-mask-preview" data-datetime-mask-preview="shipmentDelivery"></span><span class="datetime-picker-actions"><span class="datetime-picker-action"><span aria-hidden="true" class="datetime-picker-button">Date</span><input aria-label="Choose delivery date" autocomplete="off" class="native-datetime-picker" data-native-date="shipmentDelivery" type="date"/></span><span class="datetime-picker-action"><span aria-hidden="true" class="datetime-picker-button">Time</span><input aria-label="Choose delivery time" autocomplete="off" class="native-datetime-picker" data-native-time="shipmentDelivery" type="time"/></span></span></span></label>
          </div>
          <label for="shipmentNote">Note<textarea id="shipmentNote" name="note" placeholder="Delivery note"></textarea></label>
          <label for="shipmentImages">Images</label>
@@ -604,6 +661,7 @@
         <button aria-selected="false" data-tab-name="Testimonials" role="tab" type="button">Testimonials</button>
         <button aria-selected="false" data-tab-name="Archives" role="tab" type="button">Archives</button>
         <button aria-selected="false" data-tab-name="System Access" role="tab" type="button">System Access</button>
+        <button aria-selected="false" data-tab-name="Appearance" role="tab" type="button">Appearance</button>
        </nav>
          <footer class="dashboard-sidebar-footer">
           <div aria-hidden="true" class="dashboard-signout-divider"></div>
@@ -705,6 +763,11 @@
    <span aria-hidden="true" class="dashboard-save-spinner"></span>
    <span id="dashboardSendingMessage">Sending email…</span>
   </div>
+  <div aria-atomic="true" aria-live="polite" class="dashboard-undo-snackbar dashboard-email-undo-snackbar" id="dashboardEmailUndoSnackbar" role="status">
+   <span class="dashboard-undo-message" id="dashboardEmailUndoMessage">Message sent</span>
+   <span aria-hidden="true" class="dashboard-undo-countdown" id="dashboardEmailUndoCountdown">5</span>
+   <button id="dashboardEmailUndoButton" type="button">Undo</button>
+  </div>
   <div aria-atomic="true" aria-live="polite" class="dashboard-undo-snackbar" id="dashboardUndoSnackbar" role="status">
    <span class="dashboard-undo-message" id="dashboardUndoMessage"></span>
    <span aria-hidden="true" class="dashboard-undo-countdown" id="dashboardUndoCountdown">5</span>
@@ -770,9 +833,10 @@
      </div>
     </section>
    </div>
-  <script defer src="../assets/js/firebase-data.js?v=20261124-smtp-settings-v1"></script>
-  <script defer src="../assets/js/site-config.js?v=20261124-site-tagline-v1"></script>
-  <script defer src="../assets/js/dashboard.js?v=20261126-password-visibility-isolation-v1"></script>
+  <script defer src="../assets/js/firebase-data.js?v=20261128-smtp-test-email-v1"></script>
+    <script defer src="../assets/js/image-cache.js?v=20261127-localstorage-indexeddb-v1"></script>
+<script defer src="../assets/js/site-config.js?v=20261127-idb-image-cache-v1"></script>
+  <script defer src="../assets/js/dashboard.js?v=20261128-smtp-test-email-v1"></script>
   <script defer src="../assets/js/header-menu.js?v=20261119-header-cta-active-v2"></script>
  <script defer src="../assets/js/ui-restrictions.js?v=20261119-header-cta-state-v1"></script>
   <script defer src="../assets/js/page-loader-brand-clean.js?v=20261125-brand-clean-v1"></script>
